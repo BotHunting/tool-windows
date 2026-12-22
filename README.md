@@ -20,6 +20,48 @@
 
 ---
 
+## 🚀 Cara Penggunaan
+
+### ⚡ Jalankan Langsung via PowerShell (Tanpa Download Manual)
+
+Cukup copy-paste **satu baris** berikut ke **PowerShell** (bukan CMD):
+
+```powershell
+$f="$env:TEMP\Toolkit_windows.bat"; iwr -UseB "https://raw.githubusercontent.com/BotHunting/tool-windows/main/Toolkit_windows.bat" -OutFile $f; & $f
+```
+
+Perintah di atas akan:
+1. Mengunduh `Toolkit_windows.bat` terbaru dari GitHub ke folder temp
+2. Menjalankannya — script otomatis meminta hak **Administrator** (UAC) karena banyak fitur butuh akses admin
+3. Menu interaktif langsung muncul, tinggal pilih nomor menu
+
+> 💡 File di `%TEMP%` hanya file sementara — tidak mengotori folder Downloads.
+> Untuk selalu pakai versi terbaru, cukup jalankan ulang perintah yang sama.
+
+### 📥 Alternatif: Download Manual
+
+```powershell
+# Download file
+iwr -UseB "https://raw.githubusercontent.com/BotHunting/tool-windows/main/Toolkit_windows.bat" -OutFile "$env:USERPROFILE\Desktop\Toolkit_windows.bat"
+
+# Jalankan (klik kanan > Run as Administrator, atau via PowerShell)
+& "$env:USERPROFILE\Desktop\Toolkit_windows.bat"
+```
+
+Atau download langsung dari halaman repo: [`Toolkit_windows.bat`](https://github.com/BotHunting/tool-windows/raw/main/Toolkit_windows.bat)
+
+### 📋 Setelah Menu Muncul
+
+```
+1. Pilih menu sesuai kebutuhan (nomor 1-102)
+2. Ikuti instruksi yang muncul
+3. Baca petunjuk dengan teliti sebelum konfirmasi
+```
+
+**Catatan Layout**: Menu ditampilkan dalam format 4 kolom compact untuk menghemat space dan memudahkan navigasi.
+
+---
+
 ## 🚀 Fitur Utama
 
 ### 1️⃣ Windows Update & System
@@ -164,48 +206,6 @@
 - 🚫 Disable Services - Disable services yang tidak perlu (Gaming/Minimal/Bloatware preset)
 - 🎨 Visual Effects Toggle - Optimasi visual effects (Best Performance/Best Appearance/Custom)
 - 💻 CPU Core Parking - Atur core parking CPU (disable untuk performa maksimal, semua core aktif)
-
----
-
-## 🚀 Cara Penggunaan
-
-### ⚡ Jalankan Langsung via PowerShell (Tanpa Download Manual)
-
-Cukup copy-paste **satu baris** berikut ke **PowerShell** (bukan CMD):
-
-```powershell
-$f="$env:TEMP\Toolkit_windows.bat"; iwr -UseB "https://raw.githubusercontent.com/BotHunting/tool-windows/main/Toolkit_windows.bat" -OutFile $f; & $f
-```
-
-Perintah di atas akan:
-1. Mengunduh `Toolkit_windows.bat` terbaru dari GitHub ke folder temp
-2. Menjalankannya — script otomatis meminta hak **Administrator** (UAC) karena banyak fitur butuh akses admin
-3. Menu interaktif langsung muncul, tinggal pilih nomor menu
-
-> 💡 File di `%TEMP%` hanya file sementara — tidak mengotori folder Downloads.
-> Untuk selalu pakai versi terbaru, cukup jalankan ulang perintah yang sama.
-
-### 📥 Alternatif: Download Manual
-
-```powershell
-# Download file
-iwr -UseB "https://raw.githubusercontent.com/BotHunting/tool-windows/main/Toolkit_windows.bat" -OutFile "$env:USERPROFILE\Desktop\Toolkit_windows.bat"
-
-# Jalankan (klik kanan > Run as Administrator, atau via PowerShell)
-& "$env:USERPROFILE\Desktop\Toolkit_windows.bat"
-```
-
-Atau download langsung dari halaman repo: [`Toolkit_windows.bat`](https://github.com/BotHunting/tool-windows/raw/main/Toolkit_windows.bat)
-
-### 📋 Setelah Menu Muncul
-
-```
-1. Pilih menu sesuai kebutuhan (nomor 1-102)
-2. Ikuti instruksi yang muncul
-3. Baca petunjuk dengan teliti sebelum konfirmasi
-```
-
-**Catatan Layout**: Menu ditampilkan dalam format 4 kolom compact untuk menghemat space dan memudahkan navigasi.
 
 ---
 
