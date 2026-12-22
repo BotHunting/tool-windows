@@ -254,6 +254,32 @@ Atau download langsung dari halaman repo: [`Toolkit_windows.bat`](https://github
 
 ---
 
+## 🤝 Kontribusi
+
+Toolkit ini open-source dan terbuka untuk kontribusi dari semua orang — perbaikan bug, fitur baru, hingga perbaikan dokumentasi.
+
+- 📖 Panduan lengkap berkontribusi: **[CONTRIBUTING.md](CONTRIBUTING.md)**
+- 🔀 Alur kerja: fork → branch → commit → Pull Request
+- 📝 Template PR tersedia otomatis saat membuka pull request
+
+---
+
+## 🐛 Laporkan Bug
+
+Menemukan bug atau error? Bantu perbaiki dengan melaporkannya:
+
+👉 Buka **[New Issue](../../issues/new/choose)** dan pilih template **Bug Report**
+
+Sertakan nomor menu, output/error, dan versi Windows agar bug cepat ditelusuri.
+
+---
+
+## 💡 Ajukan Fitur
+
+Punya ide menu atau fitur baru? Ajukan lewat **[Feature Request](../../issues/new/choose)** — deskripsikan masalah yang mau diatasi dan kategori menu yang cocok.
+
+---
+
 ## 📜 Lisensi
 
 Toolkit ini open-source dan dapat digunakan secara bebas.
