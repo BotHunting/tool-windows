@@ -60,6 +60,15 @@ echo [75] Notifications     [76] Rename PC          [77] Cek Nama PC    [78] Hib
 echo [79] Windows Version   [80] Installed Updates  [81] Test Mikrofon  [82] Screenshot
 echo [83] Webcam Res        [84] Event Viewer       [85] Task Manager   [86] Control Panel
 echo.
+echo  --- TOOLS TAMBAHAN ---
+echo [103] Pending Reboot   [104] Ganti Key        [105] Reset Proxy    [106] Forget Wi-Fi
+echo [107] Restart Audio    [108] Reset BT         [109] Port Listen    [110] Matikan Saran
+echo [111] Dark Mode        [112] Cek Keamanan
+echo [113] Take Ownership   [114] Pointer Prec     [115] Mem Diagnostic [116] Chkdsk Scan
+echo [117] Minidump         [118] Restore Points   [119] Windows.old    [120] Dism Cleanup
+echo [121] Update Pending   [122] Reset OneDrive   [123] Toggle Radio   [124] Cam/Mic Off
+echo [125] Firewall Status  [126] Clipboard Hist   [127] Defender Status
+echo.
 echo  [0] Keluar
 echo ===================================================
 set "main_opt="
@@ -167,6 +176,31 @@ if "%main_opt%"=="99" goto RUN_DISABLE_SERVICES
 if "%main_opt%"=="100" goto RUN_VISUAL_EFFECTS_TOGGLE
 if "%main_opt%"=="101" goto RUN_CPU_CORE_PARKING
 if "%main_opt%"=="102" goto RUN_RESTART_DB
+if "%main_opt%"=="103" goto RUN_CHECK_PENDING_REBOOT
+if "%main_opt%"=="104" goto RUN_CHANGE_PRODUCT_KEY
+if "%main_opt%"=="105" goto RUN_RESET_PROXY
+if "%main_opt%"=="106" goto RUN_FORGET_WIFI
+if "%main_opt%"=="107" goto RUN_RESTART_AUDIO
+if "%main_opt%"=="108" goto RUN_RESET_BLUETOOTH
+if "%main_opt%"=="109" goto RUN_LIST_LISTENING_PORTS
+if "%main_opt%"=="110" goto RUN_DISABLE_SUGGESTIONS
+if "%main_opt%"=="111" goto RUN_TOGGLE_DARK_MODE
+if "%main_opt%"=="112" goto RUN_CHECK_HW_SECURITY
+if "%main_opt%"=="113" goto RUN_TAKE_OWNERSHIP
+if "%main_opt%"=="114" goto RUN_DISABLE_POINTER_PRECISION
+if "%main_opt%"=="115" goto RUN_MEM_DIAGNOSTIC
+if "%main_opt%"=="116" goto RUN_CHKDSK_SCAN
+if "%main_opt%"=="117" goto RUN_MINIDUMP_MANAGER
+if "%main_opt%"=="118" goto RUN_RESTORE_POINT_MANAGER
+if "%main_opt%"=="119" goto RUN_CLEAN_WINDOWS_OLD
+if "%main_opt%"=="120" goto RUN_DISM_CLEANUP
+if "%main_opt%"=="121" goto RUN_CHECK_PENDING_UPDATES
+if "%main_opt%"=="122" goto RUN_RESET_ONEDRIVE
+if "%main_opt%"=="123" goto RUN_TOGGLE_RADIO
+if "%main_opt%"=="124" goto RUN_DISABLE_CAMERA_MIC
+if "%main_opt%"=="125" goto RUN_CHECK_FIREWALL
+if "%main_opt%"=="126" goto RUN_ENABLE_CLIPBOARD_HISTORY
+if "%main_opt%"=="127" goto RUN_CHECK_DEFENDER_STATUS
 if "%main_opt%"=="0" exit
 goto MAIN_MENU
 
@@ -4919,6 +4953,9 @@ if "%corepark_opt%"=="4" (
     goto RUN_CPU_CORE_PARKING
 )
 
+echo Pilihan tidak valid.
+goto RUN_CPU_CORE_PARKING
+
 :RUN_CORE_MIN_INVALID
 echo Nilai harus antara 0-100.
 pause
@@ -4928,5 +4965,824 @@ goto RUN_CPU_CORE_PARKING
 echo Nilai harus antara 0-100.
 pause
 goto RUN_CPU_CORE_PARKING
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: UTILITAS SERAS HARIAN (MENU 103-127)
+:: ==================================================================
+
+:RUN_CHECK_PENDING_REBOOT
+cls
+echo ===================================================
+echo              CEK PENDING REBOOT
+echo ===================================================
+echo.
+powershell -NoProfile -Command "$reasons = @(); if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') { $reasons += 'Component Based Servicing (CBS)' }; if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired') { $reasons += 'Windows Update' }; $pfr = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction SilentlyContinue).PendingFileRenameOperations; if ($pfr) { $reasons += 'Pending File Rename Operations' }; if ($reasons.Count -gt 0) { Write-Host 'STATUS: REBOOT DIPERLUKAN' -ForegroundColor Yellow; $reasons | ForEach-Object { Write-Host ('  - ' + $_) } } else { Write-Host 'STATUS: Tidak ada pending reboot.' -ForegroundColor Green }"
+echo.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: GANTI PRODUCT KEY
+:: ==================================================================
+
+:RUN_CHANGE_PRODUCT_KEY
+cls
+echo ===================================================
+echo              GANTI PRODUCT KEY WINDOWS
+echo ===================================================
+echo.
+echo Format: XXXXX-XXXXX-XXXXX-XXXXX-XXXXX
+echo Dapat tanpa strip; strip otomatis dihapus.
+echo.
+set "new_key="
+set /p "new_key=Masukkan Product Key baru: "
+set "key_clean=%new_key: =%"
+set "key_clean=%key_clean:-=%"
+if not defined key_clean goto RUN_CHANGE_PRODUCT_KEY
+powershell -NoProfile -Command "exit ([int](-not ('%key_clean%' -match '^[A-Za-z0-9]{25}$')))"
+if errorlevel 1 (
+    echo [ERROR] Product key tidak valid. Harus 25 karakter huruf/angka.
+    pause
+    goto RUN_CHANGE_PRODUCT_KEY
+)
+echo.
+echo Product Key: %key_clean%
+echo.
+set "key_confirm="
+set /p "key_confirm=Lanjutkan instalasi key? (Y/N): "
+if /i not "!key_confirm!"=="Y" goto MAIN_MENU
+echo.
+echo Menginstall product key...
+cscript //nologo "%SystemRoot%\System32\slmgr.vbs" /ipk %key_clean%
+echo.
+echo Mengaktivasi Windows...
+cscript //nologo "%SystemRoot%\System32\slmgr.vbs" /ato
+echo.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: RESET PROXY
+:: ==================================================================
+
+:RUN_RESET_PROXY
+cls
+echo ===================================================
+echo              RESET PENGATURAN PROXY
+echo ===================================================
+echo.
+echo Mereset proxy WinHTTP dan proxy browser...
+echo.
+netsh winhttp reset proxy
+reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v ProxyEnable /f >nul 2>&1
+reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v ProxyServer /f >nul 2>&1
+reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v ProxyOverride /f >nul 2>&1
+reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v AutoConfigURL /f >nul 2>&1
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v AutoDetect /t REG_DWORD /d 1 /f >nul 2>&1
+ipconfig /flushdns >nul
+echo.
+echo Proxy berhasil direset. Restart browser untuk menerapkan.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: FORGET WI-FI NETWORK
+:: ==================================================================
+
+:RUN_FORGET_WIFI
+cls
+echo ===================================================
+echo              FORGET WI-FI NETWORK
+echo ===================================================
+echo.
+echo Daftar Wi-Fi tersimpan:
+echo.
+powershell -NoProfile -Command "netsh wlan show profiles | Where-Object { $_ -match ':\s+\S' } | ForEach-Object { ($_ -split ':')[-1].Trim() } | Where-Object { $_ -and $_ -notmatch 'Group|Policy|Kebijakan' } | Sort-Object -Unique"
+echo.
+set "wifi_ssid="
+set /p "wifi_ssid=Nama Wi-Fi yang ingin dilupakan: "
+if not defined wifi_ssid goto RUN_FORGET_WIFI
+echo.
+echo Menghapus profil "%wifi_ssid%"...
+netsh wlan delete profile name="%wifi_ssid%"
+if errorlevel 1 (
+    echo [ERROR] Gagal menghapus profil. Cek ejaan nama Wi-Fi.
+) else (
+    echo Profil "%wifi_ssid%" berhasil dihapus.
+)
+echo.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: RESTART AUDIO SERVICE
+:: ==================================================================
+
+:RUN_RESTART_AUDIO
+cls
+echo ===================================================
+echo              RESTART LAYANAN AUDIO
+echo ===================================================
+echo.
+echo Menghentikan layanan audio...
+net stop audiosrv /y >nul 2>&1
+net stop AudioEndpointBuilder /y >nul 2>&1
+echo Menyalakan kembali layanan audio...
+net start AudioEndpointBuilder >nul 2>&1
+net start audiosrv >nul 2>&1
+echo.
+echo Layanan audio telah direstart.
+echo Jika masih tidak ada suara, restart PC atau cek driver audio.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: RESET BLUETOOTH
+:: ==================================================================
+
+:RUN_RESET_BLUETOOTH
+cls
+echo ===================================================
+echo              RESET BLUETOOTH
+echo ===================================================
+echo.
+echo  [1] Restart layanan Bluetooth
+echo  [2] Hapus cache pairing Bluetooth
+echo  [3] Keduanya
+echo  [0] Batal
+echo.
+set "bt_opt="
+set /p "bt_opt=Pilih opsi: "
+if "%bt_opt%"=="0" goto MAIN_MENU
+if "%bt_opt%"=="1" (
+    net stop bthserv >nul 2>&1
+    net start bthserv >nul 2>&1
+    echo Layanan Bluetooth direstart.
+    pause
+    goto MAIN_MENU
+)
+if "%bt_opt%"=="2" goto :RUN_BT_CACHE_ONLY
+if "%bt_opt%"=="3" (
+    net stop bthserv >nul 2>&1
+    rd /s /q "C:\Windows\System32\config\systemprofile\AppData\Local\Microsoft\Windows\Bluetooth" >nul 2>&1
+    net start bthserv >nul 2>&1
+    echo Cache pairing dihapus dan layanan direstart.
+    echo Perangkat Bluetooth perlu pairing ulang.
+    pause
+    goto MAIN_MENU
+)
 echo Pilihan tidak valid.
-goto RUN_CPU_CORE_PARKING
+pause
+goto RUN_RESET_BLUETOOTH
+
+:RUN_BT_CACHE_ONLY
+net stop bthserv >nul 2>&1
+rd /s /q "C:\Windows\System32\config\systemprofile\AppData\Local\Microsoft\Windows\Bluetooth" >nul 2>&1
+net start bthserv >nul 2>&1
+echo Cache pairing dihapus dan layanan direstart.
+echo Perangkat Bluetooth perlu pairing ulang.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: LIST PORT YANG LISTEN
+:: ==================================================================
+
+:RUN_LIST_LISTENING_PORTS
+cls
+echo ===================================================
+echo           PORT YANG SEDANG LISTEN
+echo ===================================================
+echo.
+powershell -NoProfile -Command "Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Sort-Object LocalPort | ForEach-Object { $proc = Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue; [PSCustomObject]@{ Port = $_.LocalPort; Address = $_.LocalAddress; Process = $proc.ProcessName; PID = $_.OwningProcess } } | Format-Table -AutoSize"
+echo.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: MATIKAN SARAN & IKLAN WINDOWS
+:: ==================================================================
+
+:RUN_DISABLE_SUGGESTIONS
+cls
+echo ===================================================
+echo           MATIKAN SARAN & IKLAN WINDOWS
+echo ===================================================
+echo.
+echo  [1] Matikan semua saran, tips, dan iklan
+echo  [2] Aktifkan kembali
+echo  [0] Batal
+echo.
+set "sug_opt="
+set /p "sug_opt=Pilih opsi: "
+if "%sug_opt%"=="0" goto MAIN_MENU
+set "sug_val="
+if "%sug_opt%"=="1" set "sug_val=0"
+if "%sug_opt%"=="2" set "sug_val=1"
+if not defined sug_val (
+    echo Pilihan tidak valid.
+    pause
+    goto RUN_DISABLE_SUGGESTIONS
+)
+if "%sug_opt%"=="1" (
+    for %%v in (35398 35399 35396 31009 34115 34192 34200 33 34) do reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v %%v /t REG_DWORD /d !sug_val! /f >nul 2>&1
+    reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v Start_TrackDocs /t REG_DWORD /d 0 /f >nul 2>&1
+    reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v Start_IrisRecommendations /t REG_DWORD /d 0 /f >nul 2>&1
+    reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v ShowInfoTip /t REG_DWORD /d 0 /f >nul 2>&1
+    echo Saran, tips, dan iklan Windows dinonaktifkan.
+) else (
+    for %%v in (35398 35399 35396 31009 34115 34192 34200 33 34) do reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v %%v /f >nul 2>&1
+    reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v Start_TrackDocs /t REG_DWORD /d 1 /f >nul 2>&1
+    reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v Start_IrisRecommendations /t REG_DWORD /d 1 /f >nul 2>&1
+    reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v ShowInfoTip /t REG_DWORD /d 1 /f >nul 2>&1
+    echo Saran dan iklan Windows diaktifkan kembali.
+)
+echo Perubahan berlaku setelah restart Explorer atau sign out.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: TOGGLE DARK MODE
+:: ==================================================================
+
+:RUN_TOGGLE_DARK_MODE
+cls
+echo ===================================================
+echo              TOGGLE DARK MODE
+echo ===================================================
+echo.
+powershell -NoProfile -Command "$p = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; $cur = (Get-ItemProperty $p -Name AppsUseLightTheme -ErrorAction SilentlyContinue).AppsUseLightTheme; if (-not $cur) { $cur = 1 }; $new = 1 - $cur; Set-ItemProperty $p -Name AppsUseLightTheme -Value $new; Set-ItemProperty $p -Name SystemUsesLightTheme -Value $new; Write-Host ('Mode baru: ' + $(if ($new -eq 0) { 'DARK' } else { 'LIGHT' })) -ForegroundColor Cyan"
+echo.
+echo Dark mode diterapkan. Sign out atau restart jika belum berubah.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: CEK KEAMANAN HARDWARE
+:: ==================================================================
+
+:RUN_CHECK_HW_SECURITY
+cls
+echo ===================================================
+echo           CEK KEAMANAN HARDWARE
+echo ===================================================
+echo.
+powershell -NoProfile -Command "try { $sb = Confirm-SecureBootUEFI; Write-Host ('Secure Boot : ' + $(if ($sb) { 'Enabled' } else { 'Disabled' })) } catch { Write-Host 'Secure Boot : Tidak didukung / Legacy BIOS' }; $tpm = Get-Tpm -ErrorAction SilentlyContinue; if ($tpm) { Write-Host ('TPM         : Ready=' + $tpm.TpmReady + ' Enabled=' + $tpm.TpmEnabled + ' Activated=' + $tpm.TpmActivated) } else { Write-Host 'TPM         : Tidak terdeteksi' }; $bl = Get-BitLockerVolume -ErrorAction SilentlyContinue; if ($bl) { $bl | ForEach-Object { Write-Host ($_.MountPoint + ' BitLocker : ' + $_.ProtectionStatus + ' (' + $_.EncryptionMethod + ')') } } else { Write-Host 'BitLocker   : Tidak tersedia (kemungkinan Windows Home)' }; $dg = Get-CimInstance -ClassName Win32_DeviceGuard -Namespace 'root\Microsoft\Windows\DeviceGuard' -ErrorAction SilentlyContinue; if ($dg) { $vbs = switch ($dg.VirtualizationBasedSecurityStatus) { 0 { 'Disabled' } 1 { 'Enabled, not running' } 2 { 'Running' } default { 'Unknown' } }; Write-Host ('VBS         : ' + $vbs) } else { Write-Host 'VBS         : Tidak tersedia' }"
+echo.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: TAKE OWNERSHIP FILE/FOLDER
+:: ==================================================================
+
+:RUN_TAKE_OWNERSHIP
+cls
+echo ===================================================
+echo           TAKE OWNERSHIP FILE/FOLDER
+echo ===================================================
+echo.
+echo PERINGATAN: Mengambil alih kepemilikan file/folder sistem
+echo dapat menyebabkan masalah jika salah target. Hanya untuk
+echo file/folder yang memang terkunci "Access Denied".
+echo.
+set "own_target="
+set /p "own_target=Seret file/folder ke sini lalu tekan Enter: "
+if not defined own_target goto RUN_TAKE_OWNERSHIP
+if not exist "!own_target!" (
+    echo Target tidak ditemukan: !own_target!
+    pause
+    goto RUN_TAKE_OWNERSHIP
+)
+echo.
+echo Target: !own_target!
+set "own_confirm="
+set /p "own_confirm=Lanjutkan take ownership? (Y/N): "
+if /i not "!own_confirm!"=="Y" goto MAIN_MENU
+echo.
+echo Mengambil ownership...
+takeown /f "!own_target!" /r /d y >nul 2>&1
+echo Memberikan full control ke Administrators...
+icacls "!own_target!" /grant administrators:F /t /c /q >nul 2>&1
+echo.
+echo Selesai. Silakan coba akses/hapus target kembali.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: POINTER PRECISION
+:: ==================================================================
+
+:RUN_DISABLE_POINTER_PRECISION
+cls
+echo ===================================================
+echo           POINTER PRECISION (ENHANCE PRECISION)
+echo ===================================================
+echo.
+echo  [1] Matikan Enhance Pointer Precision
+echo  [2] Aktifkan kembali
+echo  [0] Batal
+echo.
+set "ptr_opt="
+set /p "ptr_opt=Pilih opsi: "
+if "%ptr_opt%"=="0" goto MAIN_MENU
+if "%ptr_opt%"=="1" (
+    reg add "HKCU\Control Panel\Mouse" /v MouseSpeed /t REG_SZ /d 0 /f >nul
+    reg add "HKCU\Control Panel\Mouse" /v MouseThreshold1 /t REG_SZ /d 0 /f >nul
+    reg add "HKCU\Control Panel\Mouse" /v MouseThreshold2 /t REG_SZ /d 0 /f >nul
+    echo Enhance Pointer Precision dinonaktifkan.
+)
+if "%ptr_opt%"=="2" (
+    reg add "HKCU\Control Panel\Mouse" /v MouseSpeed /t REG_SZ /d 1 /f >nul
+    reg add "HKCU\Control Panel\Mouse" /v MouseThreshold1 /t REG_SZ /d 6 /f >nul
+    reg add "HKCU\Control Panel\Mouse" /v MouseThreshold2 /t REG_SZ /d 10 /f >nul
+    echo Enhance Pointer Precision diaktifkan kembali.
+)
+if not "%ptr_opt%"=="1" if not "%ptr_opt%"=="2" (
+    echo Pilihan tidak valid.
+    pause
+    goto RUN_DISABLE_POINTER_PRECISION
+)
+echo Perubahan berlaku setelah sign out atau restart.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: WINDOWS MEMORY DIAGNOSTIC
+:: ==================================================================
+
+:RUN_MEM_DIAGNOSTIC
+cls
+echo ===================================================
+echo           WINDOWS MEMORY DIAGNOSTIC
+echo ===================================================
+echo.
+echo Fitur ini menjadwalkan memory test saat boot berikutnya.
+echo PC akan restart dan menjalankan diagnosis memori.
+echo Hasil dilihat di Event Viewer > Windows Logs > System.
+echo.
+set "mem_confirm="
+set /p "mem_confirm=Jadwalkan memory diagnostic? (Y/N): "
+if /i not "!mem_confirm!"=="Y" goto MAIN_MENU
+echo.
+bcdedit /bootsequence {memdiag}
+if errorlevel 1 (
+    echo [ERROR] Gagal menjadwalkan memory diagnostic.
+) else (
+    echo Memory diagnostic dijadwalkan untuk boot berikutnya.
+    echo Restart PC untuk menjalankannya.
+)
+echo.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: CHKDSK SCAN
+:: ==================================================================
+
+:RUN_CHKDSK_SCAN
+cls
+echo ===================================================
+echo              CHKDSK SCAN DRIVE
+echo ===================================================
+echo.
+echo Online scan tanpa dismount (aman untuk drive sistem).
+echo.
+set "chk_drive="
+set /p "chk_drive=Masukkan huruf drive (misal: C): "
+set "chk_drive=!chk_drive:~0,1!:"
+if "!chk_drive!"==":" goto RUN_CHKDSK_SCAN
+if not exist "!chk_drive!\" (
+    echo Drive !chk_drive! tidak ditemukan.
+    pause
+    goto RUN_CHKDSK_SCAN
+)
+echo.
+echo Menjalankan chkdsk /scan pada !chk_drive!...
+echo.
+chkdsk !chk_drive! /scan
+echo.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: MINIDUMP MANAGER
+:: ==================================================================
+
+:RUN_MINIDUMP_MANAGER
+cls
+echo ===================================================
+echo              MINIDUMP MANAGER
+echo ===================================================
+echo.
+echo File dump BSOD di C:\Windows\Minidump:
+echo.
+powershell -NoProfile -Command "Get-ChildItem 'C:\Windows\Minidump' -Filter *.dmp -ErrorAction SilentlyContinue | Select-Object Name, @{n='SizeMB';e={[math]::Round($_.Length/1MB,2)}}, LastWriteTime | Format-Table -AutoSize"
+echo.
+echo  [1] Hapus semua minidump
+echo  [2] Buka folder Minidump
+echo  [0] Kembali
+echo.
+set "md_opt="
+set /p "md_opt=Pilih opsi: "
+if "%md_opt%"=="0" goto MAIN_MENU
+if "%md_opt%"=="1" (
+    set "md_confirm="
+    set /p "md_confirm=Hapus semua file dump? (Y/N): "
+    if /i "!md_confirm!"=="Y" (
+        del /q "C:\Windows\Minidump\*.dmp" >nul 2>&1
+        echo Semua minidump dihapus.
+    )
+    pause
+    goto RUN_MINIDUMP_MANAGER
+)
+if "%md_opt%"=="2" (
+    explorer "C:\Windows\Minidump"
+    pause
+    goto RUN_MINIDUMP_MANAGER
+)
+echo Pilihan tidak valid.
+pause
+goto RUN_MINIDUMP_MANAGER
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: RESTORE POINT MANAGER
+:: ==================================================================
+
+:RUN_RESTORE_POINT_MANAGER
+cls
+echo ===================================================
+echo           RESTORE POINT MANAGER
+echo ===================================================
+echo.
+echo Daftar restore point:
+echo.
+powershell -NoProfile -Command "Get-ComputerRestorePoint -ErrorAction SilentlyContinue | Sort-Object SequenceNumber -Descending | Select-Object -First 15 SequenceNumber, Description, CreationTime, RestorePointType | Format-Table -AutoSize"
+echo.
+echo  [1] Hapus restore point tertua
+echo  [2] Hapus SEMUA restore point
+echo  [0] Kembali
+echo.
+set "rp_opt="
+set /p "rp_opt=Pilih opsi: "
+if "%rp_opt%"=="0" goto MAIN_MENU
+if "%rp_opt%"=="1" (
+    vssadmin delete shadows /for=C: /oldest /quiet >nul 2>&1
+    echo Restore point tertua dihapus.
+    pause
+    goto RUN_RESTORE_POINT_MANAGER
+)
+if "%rp_opt%"=="2" (
+    set "rp_confirm="
+    set /p "rp_confirm=Hapus SEMUA restore point? (Y/N): "
+    if /i "!rp_confirm!"=="Y" (
+        vssadmin delete shadows /for=C: /all /quiet >nul 2>&1
+        echo Semua restore point dihapus.
+    )
+    pause
+    goto RUN_RESTORE_POINT_MANAGER
+)
+echo Pilihan tidak valid.
+pause
+goto RUN_RESTORE_POINT_MANAGER
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: BERSIHKAN WINDOWS.OLD
+:: ==================================================================
+
+:RUN_CLEAN_WINDOWS_OLD
+cls
+echo ===================================================
+echo              BERSIHKAN WINDOWS.OLD
+echo ===================================================
+echo.
+if not exist "C:\Windows.old" (
+    echo Folder C:\Windows.old tidak ditemukan.
+    echo Mungkin sudah dibersihkan atau tidak ada upgrade sebelumnya.
+    pause
+    goto MAIN_MENU
+)
+echo Ukuran folder Windows.old:
+powershell -NoProfile -Command "$size = (Get-ChildItem 'C:\Windows.old' -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum; if ($size) { Write-Host ('{0:N2} GB' -f ($size / 1GB)) } else { Write-Host 'Tidak dapat dihitung' }"
+echo.
+echo PERINGATAN: Menghapus Windows.old berarti tidak bisa
+rollback ke versi Windows sebelumnya.
+echo.
+set "wo_confirm="
+set /p "wo_confirm=Lanjutkan hapus Windows.old? (Y/N): "
+if /i not "!wo_confirm!"=="Y" goto MAIN_MENU
+echo.
+echo Mengambil ownership...
+takeown /f "C:\Windows.old" /r /d y >nul 2>&1
+icacls "C:\Windows.old" /grant administrators:F /t /c /q >nul 2>&1
+echo Menghapus folder...
+rd /s /q "C:\Windows.old" >nul 2>&1
+if exist "C:\Windows.old" (
+    echo [ERROR] Sebagian file gagal dihapus. Coba Disk Cleanup.
+) else (
+    echo Windows.old berhasil dihapus.
+)
+echo.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: DISM COMPONENT CLEANUP
+:: ==================================================================
+
+:RUN_DISM_CLEANUP
+cls
+echo ===================================================
+echo           DISM COMPONENT CLEANUP
+echo ===================================================
+echo.
+echo Membersihkan component store (WinSxS) untuk hemat disk.
+echo Proses bisa memakan waktu 10-30 menit.
+echo.
+echo  [1] StartComponentCleanup (aman, update tetap bisa di-uninstall)
+echo  [2] ResetBase (lebih hemat, TAPI update lama tidak bisa di-uninstall)
+echo  [0] Batal
+echo.
+set "dism_opt="
+set /p "dism_opt=Pilih opsi: "
+if "%dism_opt%"=="0" goto MAIN_MENU
+if "%dism_opt%"=="1" (
+    Dism.exe /online /Cleanup-Image /StartComponentCleanup
+    echo.
+    echo Component cleanup selesai.
+    pause
+    goto MAIN_MENU
+)
+if "%dism_opt%"=="2" (
+    echo.
+    echo PERINGATAN: ResetBase membuat update Windows lama
+echo    tidak bisa di-uninstall/rollback.
+    set "dism_confirm="
+    set /p "dism_confirm=Lanjutkan dengan ResetBase? (Y/N): "
+    if /i "!dism_confirm!"=="Y" (
+        Dism.exe /online /Cleanup-Image /StartComponentCleanup /ResetBase
+        echo.
+        echo Component cleanup selesai.
+    )
+    pause
+    goto MAIN_MENU
+)
+echo Pilihan tidak valid.
+pause
+goto RUN_DISM_CLEANUP
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: CEK UPDATE YANG BELUM DIINSTALL
+:: ==================================================================
+
+:RUN_CHECK_PENDING_UPDATES
+cls
+echo ===================================================
+echo           CEK UPDATE YANG BELUM DIINSTALL
+echo ===================================================
+echo.
+echo Mencari update pending via Windows Update...
+echo Proses bisa memakan waktu beberapa menit.
+echo.
+powershell -NoProfile -Command "$session = New-Object -ComObject Microsoft.Update.Session; $searcher = $session.CreateUpdateSearcher(); $result = $searcher.Search('IsInstalled=0 and Type=''Software'''); if ($result.Updates.Count -eq 0) { Write-Host 'Tidak ada update yang pending.' -ForegroundColor Green } else { Write-Host ($result.Updates.Count.ToString() + ' update ditemukan:') -ForegroundColor Yellow; $result.Updates | ForEach-Object { Write-Host (' - ' + $_.Title) } }"
+echo.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: RESET/RESTART ONEDRIVE
+:: ==================================================================
+
+:RUN_RESET_ONEDRIVE
+cls
+echo ===================================================
+echo              RESET/RESTART ONEDRIVE
+echo ===================================================
+echo.
+set "od_path="
+if exist "%LOCALAPPDATA%\Microsoft\OneDrive\OneDrive.exe" set "od_path=%LOCALAPPDATA%\Microsoft\OneDrive\OneDrive.exe"
+if not defined od_path if exist "%ProgramFiles%\Microsoft OneDrive\OneDrive.exe" set "od_path=%ProgramFiles%\Microsoft OneDrive\OneDrive.exe"
+if not defined od_path if exist "%ProgramFiles(x86)%\Microsoft OneDrive\OneDrive.exe" set "od_path=%ProgramFiles(x86)%\Microsoft OneDrive\OneDrive.exe"
+if not defined od_path (
+    echo OneDrive.exe tidak ditemukan. Mungkin OneDrive tidak terinstall.
+    pause
+    goto MAIN_MENU
+)
+echo OneDrive ditemukan di: %od_path%
+echo.
+echo  [1] Restart OneDrive
+echo  [2] Reset OneDrive (sign out, perlu login ulang)
+echo  [0] Batal
+echo.
+set "od_opt="
+set /p "od_opt=Pilih opsi: "
+if "%od_opt%"=="0" goto MAIN_MENU
+taskkill /f /im OneDrive.exe >nul 2>&1
+timeout /t 2 /nobreak >nul
+if "%od_opt%"=="1" (
+    start "" "%od_path%"
+    echo OneDrive direstart.
+)
+if "%od_opt%"=="2" (
+    start "" "%od_path%" /reset
+    echo OneDrive direset. Login ulang setelah proses selesai.
+)
+if not "%od_opt%"=="1" if not "%od_opt%"=="2" (
+    echo Pilihan tidak valid.
+    pause
+    goto RUN_RESET_ONEDRIVE
+)
+echo.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: TOGGLE RADIO (WI-FI/BLUETOOTH)
+:: ==================================================================
+
+:RUN_TOGGLE_RADIO
+cls
+echo ===================================================
+echo              TOGGLE RADIO WI-FI/BLUETOOTH
+echo ===================================================
+echo.
+echo  [1] Wi-Fi
+echo  [2] Bluetooth
+echo  [0] Batal
+echo.
+set "rad_opt="
+set /p "rad_opt=Pilih perangkat: "
+if "%rad_opt%"=="0" goto MAIN_MENU
+if "%rad_opt%"=="1" goto :RUN_RADIO_WIFI
+if "%rad_opt%"=="2" goto :RUN_RADIO_BT
+echo Pilihan tidak valid.
+pause
+goto RUN_TOGGLE_RADIO
+
+:RUN_RADIO_WIFI
+set "wifi_name="
+for /f "delims=" %%n in ('powershell -NoProfile -Command "(Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.MediaType -eq 'Native 802.11' -or $_.InterfaceDescription -match 'Wi-Fi|Wireless|WLAN|802.11' } | Select-Object -First 1).Name"') do set "wifi_name=%%n"
+if not defined wifi_name (
+    echo Adapter Wi-Fi tidak ditemukan.
+    pause
+    goto RUN_TOGGLE_RADIO
+)
+echo Adapter Wi-Fi: !wifi_name!
+powershell -NoProfile -Command "(Get-NetAdapter -Name '!wifi_name!' -ErrorAction SilentlyContinue).Status"
+echo.
+echo  [1] Matikan Wi-Fi
+echo  [2] Nyalakan Wi-Fi
+echo  [0] Kembali
+echo.
+set "wifi_act="
+set /p "wifi_act=Pilih aksi: "
+if "%wifi_act%"=="0" goto RUN_TOGGLE_RADIO
+if "%wifi_act%"=="1" netsh interface set interface name="!wifi_name!" admin=disable
+if "%wifi_act%"=="2" netsh interface set interface name="!wifi_name!" admin=enable
+if not "%wifi_act%"=="1" if not "%wifi_act%"=="2" (
+    echo Pilihan tidak valid.
+    pause
+    goto :RUN_RADIO_WIFI
+)
+echo Selesai.
+pause
+goto MAIN_MENU
+
+:RUN_RADIO_BT
+powershell -NoProfile -Command "Get-PnpDevice -Class Bluetooth -PresentOnly -ErrorAction SilentlyContinue | Select-Object FriendlyName, Status | Format-Table -AutoSize"
+echo.
+echo  [1] Matikan semua perangkat Bluetooth
+echo  [2] Nyalakan semua perangkat Bluetooth
+echo  [0] Kembali
+echo.
+set "bt_act="
+set /p "bt_act=Pilih aksi: "
+if "%bt_act%"=="0" goto RUN_TOGGLE_RADIO
+if "%bt_act%"=="1" (
+    powershell -NoProfile -Command "Get-PnpDevice -Class Bluetooth -PresentOnly -ErrorAction SilentlyContinue | Disable-PnpDevice -Confirm:$false -ErrorAction SilentlyContinue"
+    echo Perangkat Bluetooth dimatikan.
+)
+if "%bt_act%"=="2" (
+    powershell -NoProfile -Command "Get-PnpDevice -Class Bluetooth -PresentOnly -ErrorAction SilentlyContinue | Enable-PnpDevice -Confirm:$false -ErrorAction SilentlyContinue"
+    echo Perangkat Bluetooth dinyalakan.
+)
+if not "%bt_act%"=="1" if not "%bt_act%"=="2" (
+    echo Pilihan tidak valid.
+    pause
+    goto :RUN_RADIO_BT
+)
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: MATIKAN KAMERA & MIKROFON GLOBAL
+:: ==================================================================
+
+:RUN_DISABLE_CAMERA_MIC
+cls
+echo ===================================================
+echo         MATIKAN KAMERA & MIKROFON GLOBAL
+echo ===================================================
+echo.
+echo Mengunci akses kamera dan mikrofon untuk semua aplikasi.
+echo.
+echo  [1] Matikan keduanya
+echo  [2] Aktifkan keduanya
+echo  [3] Cek status
+echo  [0] Batal
+echo.
+set "cm_opt="
+set /p "cm_opt=Pilih opsi: "
+if "%cm_opt%"=="0" goto MAIN_MENU
+if "%cm_opt%"=="3" goto :RUN_CAM_MIC_STATUS
+set "cm_val="
+if "%cm_opt%"=="1" set "cm_val=Deny"
+if "%cm_opt%"=="2" set "cm_val=Allow"
+if not defined cm_val (
+    echo Pilihan tidak valid.
+    pause
+    goto RUN_DISABLE_CAMERA_MIC
+)
+reg add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\DeviceAccess\Global\{E5323777-F976-4f5b-9B55-B94699C46E44}" /v Value /t REG_SZ /d !cm_val! /f >nul 2>&1
+reg add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\DeviceAccess\Global\{2EEF81BE-33FA-4800-9670-1CD474972C3F}" /v Value /t REG_SZ /d !cm_val! /f >nul 2>&1
+echo Kamera dan Mikrofon diset ke: !cm_val!
+echo.
+pause
+goto MAIN_MENU
+
+:RUN_CAM_MIC_STATUS
+reg query "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\DeviceAccess\Global\{E5323777-F976-4f5b-9B55-B94699C46E44}" /v Value 2>nul | findstr /i "Value"
+reg query "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\DeviceAccess\Global\{2EEF81BE-33FA-4800-9670-1CD474972C3F}" /v Value 2>nul | findstr /i "Value"
+echo.
+pause
+goto RUN_DISABLE_CAMERA_MIC
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: CEK STATUS FIREWALL
+:: ==================================================================
+
+:RUN_CHECK_FIREWALL
+cls
+echo ===================================================
+echo              CEK STATUS FIREWALL
+echo ===================================================
+echo.
+powershell -NoProfile -Command "Get-NetFirewallProfile | Select-Object Name, Enabled, DefaultInboundAction, DefaultOutboundAction | Format-Table -AutoSize"
+echo.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: CLIPBOARD HISTORY
+:: ==================================================================
+
+:RUN_ENABLE_CLIPBOARD_HISTORY
+cls
+echo ===================================================
+echo              CLIPBOARD HISTORY (WIN+V)
+echo ===================================================
+echo.
+powershell -NoProfile -Command "$k = 'HKCU:\Software\Microsoft\Clipboard'; $cur = (Get-ItemProperty $k -Name EnableClipboardHistory -ErrorAction SilentlyContinue).EnableClipboardHistory; if (-not $cur) { $cur = 0 }; $new = 1 - $cur; Set-ItemProperty $k -Name EnableClipboardHistory -Value $new; Write-Host ('Clipboard History: ' + $(if ($new) { 'ON' } else { 'OFF' })) -ForegroundColor Cyan"
+echo.
+pause
+goto MAIN_MENU
+
+
+:: ==================================================================
+:: == TOOLS TAMBAHAN: CEK STATUS WINDOWS DEFENDER
+:: ==================================================================
+
+:RUN_CHECK_DEFENDER_STATUS
+cls
+echo ===================================================
+echo           CEK STATUS WINDOWS DEFENDER
+echo ===================================================
+echo.
+powershell -NoProfile -Command "$s = Get-MpComputerStatus; [PSCustomObject]@{ 'Antivirus Enabled' = $s.AntivirusEnabled; 'Real-time Protection' = $s.RealTimeProtectionEnabled; 'Behavior Monitor' = $s.BehaviorMonitorEnabled; 'Signature Version' = $s.AntivirusSignatureVersion; 'Signature Age (hari)' = $s.AntivirusSignatureAge; 'Quick Scan Age (hari)' = $s.QuickScanAge; 'Full Scan Age (hari)' = $s.FullScanAge } | Format-List"
+echo.
+pause
+goto MAIN_MENU

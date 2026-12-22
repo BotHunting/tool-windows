@@ -86,3 +86,19 @@ Cmd mem-parse seluruh blok `if (...) (` sekali saat dieksekusi; `%var%` di dalam
 
 - Scan label/goto: semua target resolve; label tak-terdispatch hanya subroutine `call` yang valid.
 - Detektor kustom (check-blocks.ps1, check-blocks2.ps1): 0 sisa `%var%` stale di dalam blok.
+
+---
+
+# Audit Ronde 3 — Fitur Baru (Menu 103-127)
+
+## Ditambahkan (25 fitur)
+
+Pending Reboot, Ganti Product Key, Reset Proxy, Forget Wi-Fi, Restart Audio, Reset Bluetooth, List Listening Ports, Matikan Saran/Iklan, Dark Mode, Cek Keamanan HW (SecureBoot/TPM/BitLocker/VBS), Take Ownership, Pointer Precision, Memory Diagnostic, Chkdsk Scan, Minidump Manager, Restore Point Manager, Clean Windows.old, DISM Cleanup, Pending Updates, Reset OneDrive, Toggle Radio Wi-Fi/BT, Cam/Mic global lock, Firewall Status, Clipboard History, Defender Status.
+
+## Verifikasi
+
+- Label/goto scan: bersih, tanpa duplikat label.
+- Detektor %var%-dalam-blok: 0 temuan (semua input di blok pakai !var!).
+- Scan kurung-tak-terkutip di echo dalam blok: bersih.
+- Runtime test perintah read-only: pending reboot, listening ports, HW security, Defender, firewall, daftar Wi-Fi, deteksi adaptor Wi-Fi, daftar perangkat BT, pending updates (COM), deteksi path OneDrive — semua OK.
+- Perbaikan selama implementasi: tampilan TPM diganti ke TpmReady/Enabled/Activated; alur RUN_RESET_BLUETOOTH disederhanakan.

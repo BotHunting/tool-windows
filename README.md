@@ -6,7 +6,7 @@
 
 [![Windows](https://img.shields.io/badge/Windows-7%2F8%2F10%2F11-0078D4?style=flat-square&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 [![PowerShell](https://img.shields.io/badge/Jalankan_via-PowerShell_One--Liner-5391FE?style=flat-square&logo=powershell&logoColor=white)](README.md#-cara-penggunaan)
-[![Menu](https://img.shields.io/badge/Menu-102%20%2B%2060%2B_DNS-orange?style=flat-square)]()
+[![Menu](https://img.shields.io/badge/Menu-127%20%2B%2060%2B_DNS-orange?style=flat-square)]()
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 [![Issues](https://img.shields.io/badge/Bug-Report_Welcome-red?style=flat-square)](../../issues)
 
@@ -58,7 +58,7 @@ Atau klik [`Toolkit_windows.bat`](https://github.com/BotHunting/tool-windows/raw
 <summary>📋 Setelah Menu Muncul</summary>
 
 ```
-1. Pilih menu sesuai kebutuhan (nomor 1-102)
+1. Pilih menu sesuai kebutuhan (nomor 1-127)
 2. Ikuti instruksi yang muncul
 3. Baca petunjuk dengan teliti sebelum konfirmasi
 ```
@@ -143,6 +143,39 @@ Cek suhu CPU/motherboard, test audio/webcam/keyboard/mouse, kapasitas disk, spes
 **Quick Actions (92-96):** Restart/Shutdown with Delay, Force Restart, Safe Mode Boot, Boot to BIOS/UEFI
 
 **Performance (97-102):** Power Plan Manager, Performance Mode, Disable Services, Visual Effects Toggle, CPU Core Parking, Restart Database PostgreSQL
+
+</details>
+
+<details>
+<summary><b>🧰 Tools Tambahan (103-127)</b> — utilitas harian tukang servis</summary>
+
+| # | Fitur | Fungsi |
+|---|-------|--------|
+| 103 | Pending Reboot | Cek apakah Windows butuh restart |
+| 104 | Ganti Product Key | Input & aktivasi product key baru |
+| 105 | Reset Proxy | Reset proxy WinHTTP + browser |
+| 106 | Forget Wi-Fi | Hapus profil Wi-Fi tersimpan |
+| 107 | Restart Audio | Restart layanan audio (fix no sound) |
+| 108 | Reset Bluetooth | Restart service / hapus cache pairing |
+| 109 | Port Listen | Lihat port yang sedang listening + proses |
+| 110 | Matikan Saran | Disable tips, iklan & saran Windows |
+| 111 | Dark Mode | Toggle dark mode on/off |
+| 112 | Cek Keamanan HW | Secure Boot, TPM, BitLocker, VBS |
+| 113 | Take Ownership | Ambil alih file/folder "Access Denied" |
+| 114 | Pointer Precision | Toggle Enhance Pointer Precision |
+| 115 | Mem Diagnostic | Jadwalkan Windows Memory Diagnostic |
+| 116 | Chkdsk Scan | Online scan bad sector per drive |
+| 117 | Minidump | Lihat/hapus file dump BSOD |
+| 118 | Restore Points | Lihat/hapus restore point |
+| 119 | Windows.old | Hapus sisa upgrade Windows lama |
+| 120 | DISM Cleanup | Rampingkan component store WinSxS |
+| 121 | Update Pending | Cek update yang belum diinstall |
+| 122 | Reset OneDrive | Restart / reset sinkronisasi OneDrive |
+| 123 | Toggle Radio | Matikan/nyalakan Wi-Fi & Bluetooth |
+| 124 | Cam/Mic Off | Kunci akses kamera & mikrofon global |
+| 125 | Firewall Status | Status profil firewall |
+| 126 | Clipboard Hist | Toggle clipboard history (Win+V) |
+| 127 | Defender Status | Status & umur definisi antivirus |
 
 </details>
 
