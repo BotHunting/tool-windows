@@ -44,7 +44,7 @@ echo [59] Core Isolation    [60] Fast Startup      [61] Private Network  [62] Ba
 echo [63] Cek Lisensi       [64] Never Sleep       [65] Matikan Defender [66] Product Key
 echo [67] Cek Uptime        [68] Unhide Flashdisk  [69] Sync Jam         [70] Hapus Paksa
 echo [87] Startup Repair    [88] System Image      [89] Disk Cleanup     [90] Compact OS
-echo [91] Page File
+echo [91] Page File         [102] Restart Database
 echo.
 echo  --- QUICK ACTIONS ---
 echo [92] Restart Delay     [93] Shutdown Delay    [94] Force Restart    [95] Safe Mode
@@ -166,6 +166,7 @@ if "%main_opt%"=="98" goto RUN_PERFORMANCE_MODE
 if "%main_opt%"=="99" goto RUN_DISABLE_SERVICES
 if "%main_opt%"=="100" goto RUN_VISUAL_EFFECTS_TOGGLE
 if "%main_opt%"=="101" goto RUN_CPU_CORE_PARKING
+if "%main_opt%"=="102" goto RUN_RESTART_DB
 if "%main_opt%"=="0" exit
 goto MAIN_MENU
 
@@ -812,6 +813,7 @@ net start usosvc >nul 2>&1
 echo.
 echo 3. Mengembalikan Kebijakan Registry Windows Update...
 reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" /v NoAutoUpdate /f >nul 2>&1
+reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" /v AUOptions /f >nul 2>&1
 reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v DisableWindowsUpdateAccess /f >nul 2>&1
 
 echo.
@@ -1314,54 +1316,49 @@ if "%inf_source_opt%"=="1" (
     set "inf_index="
     set /p "inf_index=Masukkan nomor file .inf: "
     if not defined inf_index goto RUN_INSTALL_PRINTER_DRIVER
-    echo File nomor %inf_index% dipilih.
+    echo File nomor !inf_index! dipilih.
     set "inf_path="
-    powershell -NoProfile -Command "$infFiles = Get-ChildItem -Path 'C:\Windows\System32\DriverStore\FileRepository' -Recurse -Filter '*.inf' -ErrorAction SilentlyContinue | Where-Object { (Get-Content $_.FullName -ErrorAction SilentlyContinue | Select-String -Pattern 'ClassGuid={4D36E979-E325-11CE-BFC1-08002BE10318}' -Quiet) }; if ($infFiles.Count -ge %inf_index%) { Write-Host ($infFiles[%inf_index%-1].FullName) }"
-    echo.
-    set "inf_path_manual="
-    set /p "inf_path_manual=Path file .inf lengkap: "
-    if not defined inf_path_manual goto RUN_INSTALL_PRINTER_DRIVER
-    if not exist "%inf_path_manual%" (
-        echo [ERROR] File tidak ditemukan: %inf_path_manual%
+    for /f "delims=" %%i in ('powershell -NoProfile -Command "$infFiles = Get-ChildItem -Path 'C:\Windows\System32\DriverStore\FileRepository' -Recurse -Filter '*.inf' -ErrorAction SilentlyContinue | Where-Object { (Get-Content $_.FullName -ErrorAction SilentlyContinue | Select-String -Pattern 'ClassGuid={4D36E979-E325-11CE-BFC1-08002BE10318}' -Quiet) }; if ($infFiles.Count -ge !inf_index!) { $infFiles[!inf_index!-1].FullName }"') do set "inf_path=%%i"
+    if not defined inf_path (
+        echo [ERROR] Nomor file .inf tidak valid.
         pause
         goto RUN_INSTALL_PRINTER_DRIVER
     )
-    set "inf_path=%inf_path_manual%"
 )
 if "%inf_source_opt%"=="2" (
     echo.
     set "inf_path_manual="
     set /p "inf_path_manual=Masukkan path lengkap file .inf: "
     if not defined inf_path_manual goto RUN_INSTALL_PRINTER_DRIVER
-    if not exist "%inf_path_manual%" (
-        echo [ERROR] File tidak ditemukan: %inf_path_manual%
+    if not exist "!inf_path_manual!" (
+        echo [ERROR] File tidak ditemukan: !inf_path_manual!
         pause
         goto RUN_INSTALL_PRINTER_DRIVER
     )
-    set "inf_path=%inf_path_manual%"
+    set "inf_path=!inf_path_manual!"
 )
 if "%inf_source_opt%"=="3" (
     echo.
     set "driver_folder="
     set /p "driver_folder=Masukkan path folder driver: "
     if not defined driver_folder goto RUN_INSTALL_PRINTER_DRIVER
-    if not exist "%driver_folder%" (
-        echo [ERROR] Folder tidak ditemukan: %driver_folder%
+    if not exist "!driver_folder!" (
+        echo [ERROR] Folder tidak ditemukan: !driver_folder!
         pause
         goto RUN_INSTALL_PRINTER_DRIVER
     )
     echo Mencari file .inf di folder...
-    powershell -NoProfile -Command "$infFiles = Get-ChildItem -Path '%driver_folder%' -Filter '*.inf' -ErrorAction SilentlyContinue; if ($infFiles) { $infFiles | ForEach-Object { Write-Host ('  - ' + $_.FullName) } } else { Write-Host 'Tidak ditemukan file .inf.' }"
+    powershell -NoProfile -Command "$infFiles = Get-ChildItem -Path '!driver_folder!' -Filter '*.inf' -ErrorAction SilentlyContinue; if ($infFiles) { $infFiles | ForEach-Object { Write-Host ('  - ' + $_.FullName) } } else { Write-Host 'Tidak ditemukan file .inf.' }"
     echo.
     set "inf_path_manual="
     set /p "inf_path_manual=Masukkan path file .inf dari daftar di atas: "
     if not defined inf_path_manual goto RUN_INSTALL_PRINTER_DRIVER
-    if not exist "%inf_path_manual%" (
-        echo [ERROR] File tidak ditemukan: %inf_path_manual%
+    if not exist "!inf_path_manual!" (
+        echo [ERROR] File tidak ditemukan: !inf_path_manual!
         pause
         goto RUN_INSTALL_PRINTER_DRIVER
     )
-    set "inf_path=%inf_path_manual%"
+    set "inf_path=!inf_path_manual!"
 )
 echo.
 echo File .inf yang dipilih: %inf_path%
@@ -1403,20 +1400,25 @@ if not defined port_index (
     set "printer_port_name="
     set /p "printer_port_name=Nama port (default USB001): "
     if not defined printer_port_name set "printer_port_name=USB001"
-    powershell -NoProfile -Command "Add-PrinterPort -Name '%printer_port_name%' -PrinterHostAddress '127.0.0.1' -ErrorAction SilentlyContinue"
+    powershell -NoProfile -Command "Add-PrinterPort -Name '!printer_port_name!' -ErrorAction SilentlyContinue"
     if errorlevel 1 (
         echo [ERROR] Gagal membuat port baru.
         pause
         goto MAIN_MENU
-    ) else echo Port %printer_port_name% berhasil dibuat.
-    set "selected_port=%printer_port_name%"
+    ) else echo Port !printer_port_name! berhasil dibuat.
+    set "selected_port=!printer_port_name!"
 ) else (
     set "selected_port="
-    powershell -NoProfile -Command "$ports = Get-PrinterPort -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'USB*' }; if ($ports.Count -ge %port_index%) { Write-Host ($ports[%port_index%-1].Name) }"
+    for /f "delims=" %%p in ('powershell -NoProfile -Command "$ports = Get-PrinterPort -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'USB*' }; if ($ports.Count -ge %port_index%) { $ports[%port_index%-1].Name }"') do set "selected_port=%%p"
     echo.
     set "selected_port_manual="
-    set /p "selected_port_manual=Nama port (atau Enter gunakan dari daftar): "
-    if defined selected_port_manual set "selected_port=%selected_port_manual%"
+    set /p "selected_port_manual=Nama port (kosongkan untuk pakai pilihan nomor): "
+    if defined selected_port_manual set "selected_port=!selected_port_manual!"
+    if not defined selected_port (
+        echo [ERROR] Nomor port tidak valid.
+        pause
+        goto RUN_INSTALL_PRINTER_DRIVER
+    )
 )
 echo.
 echo Port yang dipilih: %selected_port%
@@ -1438,11 +1440,16 @@ set "driver_index="
 set /p "driver_index=Masukkan nomor driver: "
 if not defined driver_index goto RUN_INSTALL_PRINTER_DRIVER
 set "selected_driver="
-powershell -NoProfile -Command "$drivers = Get-PrinterDriver -ErrorAction SilentlyContinue; if ($drivers.Count -ge %driver_index%) { Write-Host ($drivers[%driver_index%-1].Name) }"
+for /f "delims=" %%dr in ('powershell -NoProfile -Command "$drivers = Get-PrinterDriver -ErrorAction SilentlyContinue; if ($drivers.Count -ge %driver_index%) { $drivers[%driver_index%-1].Name }"') do set "selected_driver=%%dr"
 echo.
 set "selected_driver_manual="
-set /p "selected_driver_manual=Nama driver (atau Enter gunakan dari daftar): "
+set /p "selected_driver_manual=Nama driver (kosongkan untuk pakai pilihan nomor): "
 if defined selected_driver_manual set "selected_driver=%selected_driver_manual%"
+if not defined selected_driver (
+    echo [ERROR] Nomor driver tidak valid.
+    pause
+    goto RUN_INSTALL_PRINTER_DRIVER
+)
 echo.
 echo 4.4. Membuat antrean printer...
 echo.
@@ -1579,6 +1586,10 @@ echo Daftar program yang terinstall di sistem:
 echo.
 powershell -NoProfile -Command "Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* | Select-Object DisplayName, DisplayVersion, Publisher, InstallDate | Format-Table -AutoSize"
 echo.
+echo.
+echo Daftar program 32-bit (Wow6432Node):
+echo.
+powershell -NoProfile -Command "Get-ItemProperty 'HKLM:\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Select-Object DisplayName, DisplayVersion, Publisher, InstallDate | Format-Table -AutoSize"
 echo.
 echo Daftar program user (Current User):
 echo.
@@ -1792,7 +1803,7 @@ powershell -NoProfile -Command "Get-Volume | Select-Object DriveLetter,FileSyste
 echo.
 echo Detail kapasitas dan penggunaan:
 echo.
-powershell -NoProfile -Command "Get-Volume | ForEach-Object { $used = $_.Size - $_.SizeRemaining; $percent = [math]::Round(($used / $_.Size) * 100, 2); Write-Host ('Drive ' + $_.DriveLetter + ':'); Write-Host ('  Label: ' + $_.FileSystemLabel); Write-Host ('  Total: ' + [math]::Round($_.Size / 1GB, 2) + ' GB'); Write-Host ('  Free: ' + [math]::Round($_.SizeRemaining / 1GB, 2) + ' GB'); Write-Host ('  Used: ' + $percent + ' %'); Write-Host ('  Health: ' + $_.HealthStatus); Write-Host '' }"
+powershell -NoProfile -Command "Get-Volume | Where-Object { $_.Size -and $_.Size -gt 0 } | ForEach-Object { $used = $_.Size - $_.SizeRemaining; $percent = [math]::Round(($used / $_.Size) * 100, 2); Write-Host ('Drive ' + $_.DriveLetter + ':'); Write-Host ('  Label: ' + $_.FileSystemLabel); Write-Host ('  Total: ' + [math]::Round($_.Size / 1GB, 2) + ' GB'); Write-Host ('  Free: ' + [math]::Round($_.SizeRemaining / 1GB, 2) + ' GB'); Write-Host ('  Used: ' + $percent + ' %'); Write-Host ('  Health: ' + $_.HealthStatus); Write-Host '' }"
 pause
 goto MAIN_MENU
 
@@ -2113,7 +2124,7 @@ set "task_name=AutoCleanup"
 schtasks /query /tn "%task_name%" >nul 2>&1
 if errorlevel 1 (
     echo Task belum ada. Membuat task baru...
-    schtasks /create /tn "%task_name%" /tr "powershell -Command \"Get-ChildItem -Path $env:TEMP -Recurse -Force | Remove-Item -Force -ErrorAction SilentlyContinue; Get-ChildItem -Path 'C:\Windows\Temp' -Recurse -Force | Remove-Item -Force -ErrorAction SilentlyContinue\"" /sc weekly /d SUN /st 02:00 /ru SYSTEM /f
+    schtasks /create /tn "%task_name%" /tr "powershell -Command \"Get-ChildItem -Path '%TEMP%' -Recurse -Force | Remove-Item -Force -ErrorAction SilentlyContinue; Get-ChildItem -Path 'C:\Windows\Temp' -Recurse -Force | Remove-Item -Force -ErrorAction SilentlyContinue\"" /sc weekly /d SUN /st 02:00 /ru SYSTEM /f
     if errorlevel 1 (
         echo [ERROR] Gagal membuat task.
     ) else (
@@ -2334,26 +2345,17 @@ set "repair_confirm="
 set /p "repair_confirm=Lanjutkan repair? (Y/N): "
 if /i not "!repair_confirm!"=="Y" goto MAIN_MENU
 echo.
-echo Memulai repair...
-powershell -NoProfile -Command "Get-AppxPackage -Name '*Office*' | ForEach-Object { Repair-AppxPackage -PackageName $_.PackageFamilyName -ErrorAction SilentlyContinue }"
-echo.
-echo Mencoba metode alternatif via MSI...
-for /f "tokens=*" %%a in ('dir /b /s "%ProgramFiles%\Microsoft Office\Office16\EXCEL.EXE" 2^>nul') do (
-    set "office_path=%%a"
-    goto RUN_OFFICE_REPAIR_FOUND
+echo Memulai repair via Click-to-Run...
+set "o365_path=%ProgramFiles%\Common Files\microsoft shared\ClickToRun\OfficeClickToRun.exe"
+if not exist "%o365_path%" set "o365_path=%ProgramFiles(x86)%\Common Files\microsoft shared\ClickToRun\OfficeClickToRun.exe"
+if exist "%o365_path%" (
+    start "" "%o365_path%" scenario=repair displaylevel=false
+    echo Repair Office telah dijalankan. Tunggu hingga proses selesai.
+) else (
+    echo [ERROR] OfficeClickToRun.exe tidak ditemukan.
+    echo Coba uninstall dan reinstall Office secara manual.
 )
 echo.
-echo Selesai. Jika masih error, coba uninstall dan reinstall Office.
-pause
-goto MAIN_MENU
-
-:RUN_OFFICE_REPAIR_FOUND
-echo.
-echo Ditemukan Office di: %office_path%
-cd /d "%ProgramFiles%\Microsoft Office\Office16"
-excel.exe /repair
-echo.
-echo Repair command telah dijalankan.
 pause
 goto MAIN_MENU
 
@@ -2458,6 +2460,11 @@ echo.
 set "port_number="
 set /p "port_number=Masukkan nomor port (contoh 5432 atau 8080): "
 if not defined port_number goto RUN_KILL_PORT
+set "port_number_check=0"
+set /a port_number_check=%port_number% 2>nul
+if !port_number_check! LSS 1 goto RUN_KILL_PORT_INVALID
+if !port_number_check! GTR 65535 goto RUN_KILL_PORT_INVALID
+set "port_number=!port_number_check!"
 echo.
 echo Mencari proses yang memakai port %port_number%...
 set "port_found=0"
@@ -2473,6 +2480,11 @@ if "!port_found!"=="0" echo Tidak ada proses yang ditemukan pada port %port_numb
 if "!port_found!"=="1" echo Proses pada port %port_number% telah ditangani.
 pause
 goto MAIN_MENU
+
+:RUN_KILL_PORT_INVALID
+echo Nomor port tidak valid (1-65535).
+pause
+goto RUN_KILL_PORT
 
 
 :: ==================================================================
@@ -2965,33 +2977,29 @@ if "%update_driver_opt%"=="2" (
     set "driver_folder="
     set /p "driver_folder=Masukkan path folder driver: "
     if not defined driver_folder goto RUN_UPDATE_DRIVERS
-    if not exist "%driver_folder%" (
-        echo [ERROR] Folder tidak ditemukan: %driver_folder%
+    if not exist "!driver_folder!" (
+        echo [ERROR] Folder tidak ditemukan: !driver_folder!
         pause
         goto RUN_UPDATE_DRIVERS
     )
     echo.
     echo Mencari file .inf di folder...
-    powershell -NoProfile -Command "$infFiles = Get-ChildItem -Path '%driver_folder%' -Filter '*.inf' -ErrorAction SilentlyContinue; if ($infFiles) { $infFiles | ForEach-Object { Write-Host ('  - ' + $_.FullName) } } else { Write-Host 'Tidak ditemukan file .inf.' }"
+    powershell -NoProfile -Command "$infFiles = Get-ChildItem -Path '!driver_folder!' -Filter '*.inf' -ErrorAction SilentlyContinue; if ($infFiles) { $infFiles | ForEach-Object { Write-Host ('  - ' + $_.FullName) } } else { Write-Host 'Tidak ditemukan file .inf.' }"
     echo.
     set "inf_path_manual="
     set /p "inf_path_manual=Masukkan path file .inf untuk install: "
     if not defined inf_path_manual goto RUN_UPDATE_DRIVERS
-    if not exist "%inf_path_manual%" (
-        echo [ERROR] File tidak ditemukan: %inf_path_manual%
+    if not exist "!inf_path_manual!" (
+        echo [ERROR] File tidak ditemukan: !inf_path_manual!
         pause
         goto RUN_UPDATE_DRIVERS
     )
     echo.
-    echo Menginstall driver dari %inf_path_manual%...
-    pnputil /add-driver "%inf_path_manual%" /install
+    echo Menginstall driver dari !inf_path_manual!...
+    pnputil /add-driver "!inf_path_manual!" /install
     if errorlevel 1 (
         echo [ERROR] Gagal menginstall driver.
-        echo Mencoba metode alternatif...
-        rundll32 printui.dll,PrintUIEntry /ia /m "%inf_path_manual%" /h "Intel" /v "Windows NT x86"
-        if errorlevel 1 (
-            echo [ERROR] Gagal menginstall driver dengan kedua metode.
-        ) else echo Driver berhasil diinstall via printui.dll.
+        echo Pastikan file .inf valid dan kompatibel dengan sistem.
     ) else echo Driver berhasil diinstall via pnputil.
     echo.
     pause
@@ -3021,8 +3029,8 @@ if "%update_driver_opt%"=="4" (
     echo.
     set "pnputil_opt="
     set /p "pnputil_opt=Pilih opsi: "
-    if "%pnputil_opt%"=="0" goto RUN_UPDATE_DRIVERS
-    if "%pnputil_opt%"=="1" (
+    if "!pnputil_opt!"=="0" goto RUN_UPDATE_DRIVERS
+    if "!pnputil_opt!"=="1" (
         echo.
         echo Listing driver packages di DriverStore...
         pnputil /enum-drivers
@@ -3030,24 +3038,24 @@ if "%update_driver_opt%"=="4" (
         pause
         goto RUN_UPDATE_DRIVERS
     )
-    if "%pnputil_opt%"=="2" (
+    if "!pnputil_opt!"=="2" (
         echo.
         set "inf_install_path="
         set /p "inf_install_path=Masukkan path file .inf: "
         if not defined inf_install_path goto RUN_UPDATE_DRIVERS
-        if not exist "%inf_install_path%" (
+        if not exist "!inf_install_path!" (
             echo [ERROR] File tidak ditemukan.
             pause
             goto RUN_UPDATE_DRIVERS
         )
         echo.
         echo Installing driver package...
-        pnputil /add-driver "%inf_install_path%" /install
+        pnputil /add-driver "!inf_install_path!" /install
         echo.
         pause
         goto RUN_UPDATE_DRIVERS
     )
-    if "%pnputil_opt%"=="3" (
+    if "!pnputil_opt!"=="3" (
         echo.
         echo Listing driver packages untuk remove...
         pnputil /enum-drivers
@@ -3056,8 +3064,8 @@ if "%update_driver_opt%"=="4" (
         set /p "oem_name=Masukkan OEM name untuk remove (contoh: oem1.inf): "
         if not defined oem_name goto RUN_UPDATE_DRIVERS
         echo.
-        echo Removing driver package %oem_name%...
-        pnputil /delete-driver "%oem_name%" /uninstall
+        echo Removing driver package !oem_name!...
+        pnputil /delete-driver "!oem_name!" /uninstall
         echo.
         pause
         goto RUN_UPDATE_DRIVERS
@@ -3142,6 +3150,10 @@ set "fs_opt="
 set /p "fs_opt=Pilih opsi: "
 if "%fs_opt%"=="1" reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power" /v HiberbootEnabled /t REG_DWORD /d 0 /f >nul 2>&1
 if "%fs_opt%"=="2" reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power" /v HiberbootEnabled /t REG_DWORD /d 1 /f >nul 2>&1
+if "%fs_opt%"=="1" echo Fast Startup dinonaktifkan.
+if "%fs_opt%"=="2" echo Fast Startup diaktifkan.
+echo Perubahan diterapkan.
+pause
 goto MAIN_MENU
 
 :RUN_GET_PRODUCT_KEY
@@ -3248,7 +3260,7 @@ echo 4. Clear typed paths...
 reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\TypedPaths" /f >nul 2>&1
 echo.
 echo 5. Clear recent files from Office...
-reg delete "HKCU\Software\Microsoft\Office\*\User MRU" /f >nul 2>&1
+for /f "tokens=*" %%k in ('reg query "HKCU\Software\Microsoft\Office" /k 2^>nul ^| findstr /i "User MRU"') do reg delete "%%k" /f >nul 2>&1
 echo.
 echo 6. Clear recent files from Windows Media Player...
 reg delete "HKCU\Software\Microsoft\MediaPlayer\Player\RecentFileList" /f >nul 2>&1
@@ -3804,22 +3816,22 @@ if "%backup_opt%"=="1" (
     echo Masukkan huruf drive tujuan (misal: D): 
     set "backup_drive="
     set /p "backup_drive=Drive: "
-    set "backup_drive=%backup_drive:~0,1%"
+    set "backup_drive=!backup_drive:~0,1!"
     if not defined backup_drive goto RUN_SYSTEM_IMAGE_BACKUP
-    if not exist "%backup_drive%:\" (
-        echo Drive %backup_drive%: tidak ditemukan.
+    if not exist "!backup_drive!:\" (
+        echo Drive !backup_drive!: tidak ditemukan.
         pause
         goto RUN_SYSTEM_IMAGE_BACKUP
     )
     echo.
-    echo Memulai System Image Backup ke drive %backup_drive%:...
+    echo Memulai System Image Backup ke drive !backup_drive!:...
     echo Proses ini mungkin memakan waktu berjam-jam.
     pause
-    wbadmin start backup -backupTarget:%backup_drive%: -include:C: -allCritical -systemState -quiet
+    wbadmin start backup -backupTarget:!backup_drive!: -include:C: -allCritical -systemState -quiet
     if errorlevel 1 (
         echo [ERROR] Backup gagal. Pastikan drive tersedia dan cukup ruang.
     ) else (
-        echo Backup berhasil! File image tersimpan di %backup_drive%:\WindowsImageBackup
+        echo Backup berhasil! File image tersimpan di !backup_drive!:\WindowsImageBackup
     )
     pause
     goto MAIN_MENU
@@ -3829,26 +3841,26 @@ if "%backup_opt%"=="2" (
     echo Meminta drive target untuk backup (harus drive lain, bukan C:)...
     set "backup_drive2="
     set /p "backup_drive2=Drive target (misal: D): "
-    set "backup_drive2=%backup_drive2:~0,1%"
+    set "backup_drive2=!backup_drive2:~0,1!"
     if not defined backup_drive2 goto RUN_SYSTEM_IMAGE_BACKUP
-    if /i "%backup_drive2%"=="C" (
+    if /i "!backup_drive2!"=="C" (
         echo [ERROR] Backup tidak bisa ke drive yang sama dengan system (C:).
         pause
         goto RUN_SYSTEM_IMAGE_BACKUP
     )
-    if not exist "%backup_drive2%:\" (
-        echo [ERROR] Drive %backup_drive2%: tidak ditemukan.
+    if not exist "!backup_drive2!:\" (
+        echo [ERROR] Drive !backup_drive2!: tidak ditemukan.
         pause
         goto RUN_SYSTEM_IMAGE_BACKUP
     )
     echo.
     echo PERINGATAN: Proses ini memakan waktu berjam-jam dan ruang disk besar.
     set "backup_local_confirm="
-    set /p "backup_local_confirm=Lanjutkan backup ke drive %backup_drive2%:? (Y/N): "
+    set /p "backup_local_confirm=Lanjutkan backup ke drive !backup_drive2!:? (Y/N): "
     if /i not "!backup_local_confirm!"=="Y" goto MAIN_MENU
     echo.
-    echo Memulai System Image Backup ke drive %backup_drive2%:...
-    wbadmin start backup -include:C: -allCritical -systemState -backupTarget:%backup_drive2%: -quiet >nul 2>&1
+    echo Memulai System Image Backup ke drive !backup_drive2!:...
+    wbadmin start backup -include:C: -allCritical -systemState -backupTarget:!backup_drive2!: -quiet >nul 2>&1
     if errorlevel 1 (
         echo [ERROR] Backup gagal. Pastikan drive tersedia dan cukup ruang.
     ) else (
@@ -3907,7 +3919,7 @@ if "%cleanup_opt%"=="2" (
 if "%cleanup_opt%"=="3" (
     echo.
     echo Membuka Disk Cleanup untuk semua drive...
-    cleanmgr /dC: /dD: /dE:
+    for %%d in (C D E) do cleanmgr /d%%d:
     echo Disk Cleanup dibuka untuk multiple drive.
     pause
     goto MAIN_MENU
@@ -4023,21 +4035,28 @@ if "%pagefile_opt%"=="1" (
     echo.
     set "pf_drive="
     set /p "pf_drive=Drive (misal: C): "
-    set "pf_drive=%pf_drive:~0,1%:"
-    if "%pf_drive%"==":" goto RUN_PAGE_FILE_MANAGER
+    set "pf_drive=!pf_drive:~0,1!:"
+    if "!pf_drive!"==":" goto RUN_PAGE_FILE_MANAGER
     set "pf_min="
     set /p "pf_min=Ukuran Minimum (MB): "
     if not defined pf_min goto RUN_PAGE_FILE_MANAGER
     set "pf_max="
     set /p "pf_max=Ukuran Maximum (MB): "
     if not defined pf_max goto RUN_PAGE_FILE_MANAGER
+    set "pf_min_check=0"
+    set /a pf_min_check=pf_min 2>nul
+    set "pf_max_check=0"
+    set /a pf_max_check=pf_max 2>nul
+    if !pf_min_check! LSS 1 goto RUN_PAGE_FILE_INVALID
+    if !pf_max_check! LSS 1 goto RUN_PAGE_FILE_INVALID
+    if !pf_min_check! GTR !pf_max_check! goto RUN_PAGE_FILE_INVALID
     echo.
-    echo Mengatur page file di drive %pf_drive% (Min: %pf_min% MB, Max: %pf_max% MB)...
-    wmic pagefileset where "name='%pf_drive%\\pagefile.sys'" set InitialSize=%pf_min%,MaximumSize=%pf_max%
+    echo Mengatur page file di drive !pf_drive! (Min: !pf_min! MB, Max: !pf_max! MB)...
+    wmic pagefileset where "name='!pf_drive!\\pagefile.sys'" set InitialSize=!pf_min!,MaximumSize=!pf_max!
     if errorlevel 1 (
         echo [ERROR] Gagal mengatur page file.
         echo Mencoba metode alternatif via registry...
-        reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" /v "PagingFiles" /t REG_MULTI_SZ /d "%pf_drive%\pagefile.sys %pf_min% %pf_max%" /f
+        reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" /v "PagingFiles" /t REG_MULTI_SZ /d "!pf_drive!\pagefile.sys !pf_min! !pf_max!" /f
         if errorlevel 1 (
             echo [ERROR] Gagal mengatur page file.
         ) else (
@@ -4066,16 +4085,16 @@ if "%pagefile_opt%"=="3" (
     echo Masukkan drive yang ingin dihapus page file-nya:
     set "pf_del_drive="
     set /p "pf_del_drive=Drive (misal: D): "
-    set "pf_del_drive=%pf_del_drive:~0,1%:"
-    if "%pf_del_drive%"==":" goto RUN_PAGE_FILE_MANAGER
+    set "pf_del_drive=!pf_del_drive:~0,1!:"
+    if "!pf_del_drive!"==":" goto RUN_PAGE_FILE_MANAGER
     echo.
     echo PERINGATAN: Menghapus page file dapat menyebabkan error jika RAM penuh.
     set "pf_del_confirm="
-    set /p "pf_del_confirm=Yakin ingin menghapus page file di %pf_del_drive%? (Y/N): "
+    set /p "pf_del_confirm=Yakin ingin menghapus page file di !pf_del_drive!? (Y/N): "
     if /i not "!pf_del_confirm!"=="Y" goto MAIN_MENU
     echo.
-    echo Menghapus page file di drive %pf_del_drive%...
-    wmic pagefileset where "name='%pf_del_drive%\\pagefile.sys'" delete
+    echo Menghapus page file di drive !pf_del_drive!...
+    wmic pagefileset where "name='!pf_del_drive!\\pagefile.sys'" delete
     if errorlevel 1 (
         echo [ERROR] Gagal menghapus page file.
     ) else (
@@ -4098,6 +4117,11 @@ if "%pagefile_opt%"=="4" (
 echo Pilihan tidak valid.
 goto RUN_PAGE_FILE_MANAGER
 
+:RUN_PAGE_FILE_INVALID
+echo Ukuran page file tidak valid (min <= max, keduanya >= 1 MB).
+pause
+goto RUN_PAGE_FILE_MANAGER
+
 
 :: ==================================================================
 :: == QUICK ACTIONS: RESTART WITH DELAY
@@ -4114,6 +4138,7 @@ echo.
 set "restart_delay_time="
 set /p "restart_delay_time=Masukkan waktu delay dalam detik (misal: 60): "
 if not defined restart_delay_time goto RUN_RESTART_DELAY
+set "restart_delay_check=0"
 set /a restart_delay_check=restart_delay_time 2>nul
 if !restart_delay_check! LSS 1 (
     echo Waktu minimal 1 detik.
@@ -4152,6 +4177,7 @@ echo.
 set "shutdown_delay_time="
 set /p "shutdown_delay_time=Masukkan waktu delay dalam detik (misal: 60): "
 if not defined shutdown_delay_time goto RUN_SHUTDOWN_DELAY
+set "shutdown_delay_check=0"
 set /a shutdown_delay_check=shutdown_delay_time 2>nul
 if !shutdown_delay_check! LSS 1 (
     echo Waktu minimal 1 detik.
@@ -4257,9 +4283,10 @@ if "%safemode_opt%"=="2" (
 )
 if "%safemode_opt%"=="3" (
     echo.
-    echo PC akan restart ke Safe Mode with Command Prompt...
+    echo PC akan restart ke Safe Mode (Minimal)...
+    echo Catatan: Varian "Safe Mode with Command Prompt" hanya bisa
+    echo dipilih manual via Advanced Startup Options.
     bcdedit /set {default} safeboot minimal
-    bcdedit /set {default} sos on
     if errorlevel 1 (
         echo [ERROR] Gagal mengatur Safe Mode.
         pause
@@ -4267,7 +4294,7 @@ if "%safemode_opt%"=="3" (
     )
     echo.
     echo Restart dalam 5 detik...
-    shutdown /r /t 5 /c "Restart ke Safe Mode with Command Prompt"
+    shutdown /r /t 5 /c "Restart ke Safe Mode"
     exit /b
 )
 echo Pilihan tidak valid.
@@ -4501,8 +4528,8 @@ if "%perf_opt%"=="4" (
     echo.
     set "custom_opt="
     set /p "custom_opt=Pilih opsi: "
-    if "%custom_opt%"=="0" goto RUN_PERFORMANCE_MODE
-    if "%custom_opt%"=="1" (
+    if "!custom_opt!"=="0" goto RUN_PERFORMANCE_MODE
+    if "!custom_opt!"=="1" (
         echo.
         echo Disable CPU Throttling...
         powercfg -setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTAC 0
@@ -4511,7 +4538,7 @@ if "%perf_opt%"=="4" (
         pause
         goto RUN_PERFORMANCE_MODE
     )
-    if "%custom_opt%"=="2" (
+    if "!custom_opt!"=="2" (
         echo.
         echo Disable HDD Spindown...
         powercfg -setacvalueindex SCHEME_CURRENT SUB_DISK DISKIDLE 0
@@ -4520,7 +4547,7 @@ if "%perf_opt%"=="4" (
         pause
         goto RUN_PERFORMANCE_MODE
     )
-    if "%custom_opt%"=="3" (
+    if "!custom_opt!"=="3" (
         echo.
         echo Disable USB Selective Suspend...
         powercfg -setacvalueindex SCHEME_CURRENT SUB_USB USBSELECTIVESUSPEND 0
@@ -4529,7 +4556,7 @@ if "%perf_opt%"=="4" (
         pause
         goto RUN_PERFORMANCE_MODE
     )
-    if "%custom_opt%"=="4" (
+    if "!custom_opt!"=="4" (
         echo.
         echo Enable PCI Express Power Management...
         powercfg -setacvalueindex SCHEME_CURRENT SUB_PCIEXPRESS ASPM 0
@@ -4746,33 +4773,33 @@ if "%visual_opt%"=="4" (
     echo.
     set "custom_visual_opt="
     set /p "custom_visual_opt=Pilih opsi: "
-    if "%custom_visual_opt%"=="0" goto RUN_VISUAL_EFFECTS_TOGGLE
-    if "%custom_visual_opt%"=="1" (
+    if "!custom_visual_opt!"=="0" goto RUN_VISUAL_EFFECTS_TOGGLE
+    if "!custom_visual_opt!"=="1" (
         reg add "HKCU\Control Panel\Desktop\WindowMetrics" /v MinAnimate /t REG_SZ /d 0 /f
         reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v TaskbarAnimations /t REG_DWORD /d 0 /f
         echo Animations dinonaktifkan.
         pause
         goto RUN_VISUAL_EFFECTS_TOGGLE
     )
-    if "%custom_visual_opt%"=="2" (
+    if "!custom_visual_opt!"=="2" (
         reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v EnableTransparency /t REG_DWORD /d 0 /f
         echo Transparency effects dinonaktifkan.
         pause
         goto RUN_VISUAL_EFFECTS_TOGGLE
     )
-    if "%custom_visual_opt%"=="3" (
+    if "!custom_visual_opt!"=="3" (
         reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v ListviewShadow /t REG_DWORD /d 0 /f
         echo Window shadows dinonaktifkan.
         pause
         goto RUN_VISUAL_EFFECTS_TOGGLE
     )
-    if "%custom_visual_opt%"=="4" (
+    if "!custom_visual_opt!"=="4" (
         reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v TaskbarAnimations /t REG_DWORD /d 0 /f
         echo Taskbar animations dinonaktifkan.
         pause
         goto RUN_VISUAL_EFFECTS_TOGGLE
     )
-    if "%custom_visual_opt%"=="5" (
+    if "!custom_visual_opt!"=="5" (
         reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v TaskbarGlomLevel /t REG_DWORD /d 2 /f
         echo Thumbnail previews dinonaktifkan.
         pause
@@ -4852,38 +4879,34 @@ if "%corepark_opt%"=="4" (
     echo.
     set "advanced_core_opt="
     set /p "advanced_core_opt=Pilih opsi: "
-    if "%advanced_core_opt%"=="0" goto RUN_CPU_CORE_PARKING
-    if "%advanced_core_opt%"=="1" (
+    if "!advanced_core_opt!"=="0" goto RUN_CPU_CORE_PARKING
+    if "!advanced_core_opt!"=="1" (
         echo.
         set "min_unparked="
         set /p "min_unparked=Masukkan minimum unparked cores (0-100): "
         if not defined min_unparked goto RUN_CPU_CORE_PARKING
+        set "min_unparked_check=0"
         set /a min_unparked_check=min_unparked 2>nul
-        if !min_unparked_check! LSS 0 if !min_unparked_check! GTR 100 (
-            echo Nilai harus antara 0-100.
-            pause
-            goto RUN_CPU_CORE_PARKING
-        )
+        if !min_unparked_check! LSS 0 goto RUN_CORE_MIN_INVALID
+        if !min_unparked_check! GTR 100 goto RUN_CORE_MIN_INVALID
         powershell -NoProfile -Command "$powerPlan = powercfg -getactivescheme; if ($powerPlan -match '(\{[A-F0-9-]+\})') { $guid = $matches[1]; $processorGuid = '{54533251-82be-4824-96c7-20deb4f4e8ad}'; powercfg -setacvalueindex $guid $processorGuid 5d76a2ca-e8c0-402f-a133-2158492d5ad8 !min_unparked_check!; powercfg -setactive $guid; Write-Host ('Minimum unparked cores diatur ke ' + !min_unparked_check! + '%%') }"
         pause
         goto RUN_CPU_CORE_PARKING
     )
-    if "%advanced_core_opt%"=="2" (
+    if "!advanced_core_opt!"=="2" (
         echo.
         set "max_unparked="
         set /p "max_unparked=Masukkan maximum unparked cores (0-100): "
         if not defined max_unparked goto RUN_CPU_CORE_PARKING
+        set "max_unparked_check=0"
         set /a max_unparked_check=max_unparked 2>nul
-        if !max_unparked_check! LSS 0 if !max_unparked_check! GTR 100 (
-            echo Nilai harus antara 0-100.
-            pause
-            goto RUN_CPU_CORE_PARKING
-        )
+        if !max_unparked_check! LSS 0 goto RUN_CORE_MAX_INVALID
+        if !max_unparked_check! GTR 100 goto RUN_CORE_MAX_INVALID
         powershell -NoProfile -Command "$powerPlan = powercfg -getactivescheme; if ($powerPlan -match '(\{[A-F0-9-]+\})') { $guid = $matches[1]; $processorGuid = '{54533251-82be-4824-96c7-20deb4f4e8ad}'; powercfg -setacvalueindex $guid $processorGuid 638baff8-7929-4f7a-a624-1f2a003db778 !max_unparked_check!; powercfg -setactive $guid; Write-Host ('Maximum unparked cores diatur ke ' + !max_unparked_check! + '%%') }"
         pause
         goto RUN_CPU_CORE_PARKING
     )
-    if "%advanced_core_opt%"=="3" (
+    if "!advanced_core_opt!"=="3" (
         echo.
         echo CPU Information:
         echo.
@@ -4895,5 +4918,15 @@ if "%corepark_opt%"=="4" (
     echo Pilihan tidak valid.
     goto RUN_CPU_CORE_PARKING
 )
+
+:RUN_CORE_MIN_INVALID
+echo Nilai harus antara 0-100.
+pause
+goto RUN_CPU_CORE_PARKING
+
+:RUN_CORE_MAX_INVALID
+echo Nilai harus antara 0-100.
+pause
+goto RUN_CPU_CORE_PARKING
 echo Pilihan tidak valid.
 goto RUN_CPU_CORE_PARKING

@@ -44,3 +44,45 @@ Mode: scan + fix (user-authorized). Execution: local-sequential (Hunterâ†’Skepti
 - 4.870 baris dibaca penuh; 101 dispatch menu + DNS_MENU + CORE_ISOLATION_MENU + ALL_INTERFACE_DISPATCH diaudit.
 - Tidak ada label duplikat; semua `goto`/`call` resolve (kecuali `:eof` yang valid).
 - Verifikasi pasca-edit: label/goto re-scan bersih; blok yang diedit dibaca ulang.
+
+---
+
+# Audit Ronde 2
+
+## Bug terkonfirmasi & diperbaiki (ronde 2)
+
+### Kritis — variabel di dalam blok `( )` dibaca sebagai `%var%`
+
+Cmd mem-parse seluruh blok `if (...) (` sekali saat dieksekusi; `%var%` di dalamnya memakai nilai SEBELUM `set /p` di blok yang sama. Akibatnya banyak menu selalu gagal/terasa "tidak melakukan apa-apa". Diperbaiki dengan mengubah ke `!var!` (delayed expansion sudah aktif global):
+
+- RUN_SYSTEM_IMAGE_BACKUP: `backup_drive`, `backup_drive2` (termasuk normalisasi `:~0,1` dan `-backupTarget:`) — kedua opsi backup SELALU gagal sebelumnya.
+- RUN_PAGE_FILE_MANAGER: `pf_drive`, `pf_min`, `pf_max`, `pf_del_drive` — set page file/hapus page file selalu gagal.
+- RUN_UPDATE_DRIVERS opsi [2]/[4]: `driver_folder`, `inf_path_manual`, `pnputil_opt` (seluruh sub-menu pnputil mati), `inf_install_path`, `oem_name`.
+- RUN_INSTALL_PRINTER_DRIVER: `inf_index`, `inf_path_manual`, `driver_folder`, `printer_port_name`, `selected_port_manual` — alur input di dalam blok tidak pernah terbaca.
+- RUN_PERFORMANCE_MODE custom (`custom_opt`), RUN_VISUAL_EFFECTS custom (`custom_visual_opt`), RUN_CPU_CORE_PARKING advanced (`advanced_core_opt`) — sub-menu custom tidak bisa dipilih.
+
+### Logic / validasi
+
+- RUN_CPU_CORE_PARKING: validasi `if !x! LSS 0 if !x! GTR 100` mustahil benar (AND, bukan OR) — nilai invalid lolos ke powercfg. Dipisah jadi dua cek + init check=0.
+- RUN_KILL_PORT: tambah validasi numerik port 1-65535 (label RUN_KILL_PORT_INVALID).
+- RUN_PAGE_FILE_MANAGER: tambah validasi min/max numerik + min<=max (label RUN_PAGE_FILE_INVALID).
+- RUN_RESTART_DELAY / RUN_SHUTDOWN_DELAY: init `*_check=0` sebelum `set /a` agar input non-angka tidak menyebabkan syntax error `if  LSS 1`.
+
+### Fitur rusak / dead code
+
+- RUN_RESTART_DB (restart service PostgreSQL): label ada tapi TIDAK ada di menu/dispatch — ditambahkan sebagai menu [102].
+- RUN_REPAIR_OFFICE: `Repair-AppxPackage` cmdlet tidak ada + fallback `excel.exe /repair` salah untuk Click-to-Run. Diganti `OfficeClickToRun.exe scenario=repair`.
+- RUN_CLEAR_RECENT_FILES: `reg delete ...\Office\*\User MRU` wildcard tidak didukung reg.exe — sekarang enumerasi subkey via `reg query /k`.
+- RUN_ENABLE_UPDATE: tambah hapus `AUOptions` agar Windows Update benar-benar aktif kembali.
+- RUN_DISK_CLEANUP_MANAGER opsi [3]: `cleanmgr /dC: /dD: /dE:` hanya menerima satu switch — diganti loop per drive.
+- RUN_LIST_INSTALLED_APPS: tambah enumerasi Wow6432Node (program 32-bit sebelumnya tidak tampil).
+- RUN_SAFE_MODE_BOOT opsi [3]: `bcdedit /set {default} sos on` bukan elemen valid — dihapus, teks disesuaikan.
+- RUN_SCHEDULED_CLEANUP: task SYSTEM memakai `$env:TEMP` (= C:\Windows\Temp, duplikat dengan baris kedua). Diganti `%TEMP%` yang di-expand saat pembuatan task.
+- RUN_UPDATE_DRIVERS opsi [2]: fallback `printui /ia` tidak relevan untuk driver non-printer — dihapus, andalkan pnputil.
+- RUN_INSTALL_PRINTER_DRIVER: `Add-PrinterPort -PrinterHostAddress 127.0.0.1` membuat port TCP/IP, bukan port lokal USB — parameter dihapus.
+- RUN_TOGGLE_FAST_STARTUP: tambah echo konfirmasi status setelah reg add.
+
+## Verifikasi ronde 2
+
+- Scan label/goto: semua target resolve; label tak-terdispatch hanya subroutine `call` yang valid.
+- Detektor kustom (check-blocks.ps1, check-blocks2.ps1): 0 sisa `%var%` stale di dalam blok.

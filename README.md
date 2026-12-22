@@ -12,9 +12,9 @@
 
 ## 📊 Statistik
 
-- **Total Fitur**: 101 menu utama + 60+ opsi DNS
+- **Total Fitur**: 102 menu utama + 60+ opsi DNS
 - **Kategori**: 8 kategori utama dengan 19 sub-kategori
-- **Baris Kode**: 4,846 baris
+- **Baris Kode**: ~4.900 baris
 - **Bahasa**: Indonesia
 - **Layout Menu**: Compact 4 kolom dengan header kategori (terorganisir dan mudah dibaca)
 
@@ -167,17 +167,42 @@
 
 ---
 
-## 📖 Cara Penggunaan
+## 🚀 Cara Penggunaan
 
-```bash
-# 1. Jalankan file sebagai Administrator
-Klik kanan pada Toolkit_windows.bat > Run as Administrator
+### ⚡ Jalankan Langsung via PowerShell (Tanpa Download Manual)
 
-# 2. Pilih menu sesuai kebutuhan
-Masukkan nomor menu yang diinginkan (1-99)
+Cukup copy-paste **satu baris** berikut ke **PowerShell** (bukan CMD):
 
-# 3. Ikuti instruksi yang muncul
-Baca petunjuk dengan teliti sebelum konfirmasi
+```powershell
+$f="$env:TEMP\Toolkit_windows.bat"; iwr -UseB "https://raw.githubusercontent.com/BotHunting/tool-windows/main/Toolkit_windows.bat" -OutFile $f; & $f
+```
+
+Perintah di atas akan:
+1. Mengunduh `Toolkit_windows.bat` terbaru dari GitHub ke folder temp
+2. Menjalankannya — script otomatis meminta hak **Administrator** (UAC) karena banyak fitur butuh akses admin
+3. Menu interaktif langsung muncul, tinggal pilih nomor menu
+
+> 💡 File di `%TEMP%` hanya file sementara — tidak mengotori folder Downloads.
+> Untuk selalu pakai versi terbaru, cukup jalankan ulang perintah yang sama.
+
+### 📥 Alternatif: Download Manual
+
+```powershell
+# Download file
+iwr -UseB "https://raw.githubusercontent.com/BotHunting/tool-windows/main/Toolkit_windows.bat" -OutFile "$env:USERPROFILE\Desktop\Toolkit_windows.bat"
+
+# Jalankan (klik kanan > Run as Administrator, atau via PowerShell)
+& "$env:USERPROFILE\Desktop\Toolkit_windows.bat"
+```
+
+Atau download langsung dari halaman repo: [`Toolkit_windows.bat`](https://github.com/BotHunting/tool-windows/raw/main/Toolkit_windows.bat)
+
+### 📋 Setelah Menu Muncul
+
+```
+1. Pilih menu sesuai kebutuhan (nomor 1-102)
+2. Ikuti instruksi yang muncul
+3. Baca petunjuk dengan teliti sebelum konfirmasi
 ```
 
 **Catatan Layout**: Menu ditampilkan dalam format 4 kolom compact untuk menghemat space dan memudahkan navigasi.
@@ -205,23 +230,23 @@ Baca petunjuk dengan teliti sebelum konfirmasi
 
 ### ⚠️ Peringatan Khusus Fitur Baru
 
-**System Maintenance (Menu 85-89)**
+**System Maintenance (Menu 87-91)**
 - **Startup Repair**: PC akan restart dan masuk ke lingkungan repair. Pastikan data tersimpan.
 - **System Image Backup**: Memakan waktu lama dan ruang disk besar. Gunakan drive eksternal.
 - **Compact OS**: Disarankan untuk SSD. Tidak disarankan untuk HDD lama. Proses 10-30 menit.
 - **Page File Management**: Menghapus page file dapat menyebabkan error jika RAM penuh.
 
-**Quick Actions (Menu 90-94)**
+**Quick Actions (Menu 92-96)**
 - **Force Restart**: Data yang belum disimpan akan HILANG. Hanya gunakan jika PC benar-benar hang.
 - **Safe Mode Boot**: PC akan masuk ke Safe Mode. Perlu boot ulang ke normal setelah selesai.
 - **Boot to BIOS/UEFI**: Tidak semua motherboard mendukung metode ini. Bisa gunakan tombol BIOS manual (F2, F10, Del, F12).
 
-**Performance Tuning (Menu 95-99)**
+**Performance Tuning (Menu 97-101)**
 - **Performance Mode**: Meningkatkan konsumsi daya dan suhu. Tidak disarankan untuk laptop dengan baterai rendah.
 - **Disable Services**: Beberapa services mungkin diperlukan oleh aplikasi tertentu. Pastikan Anda tahu fungsi service.
 - **CPU Core Parking**: Menonaktifkan core parking akan meningkatkan konsumsi daya dan suhu CPU. Hanya untuk workstation/gaming.
 
-**Printer & Peripheral (Menu 46 - Install Printer Driver)**
+**Printer & Peripheral (Menu 47-50)**
 - **Audit Driver & Port**: Memeriksa driver di DriverStore dan port USB yang tersedia. Pastikan printer terhubung sebelum memulai.
 - **Registrasi Driver**: Dukung pencarian file .inf dari DriverStore, path manual, atau folder lokal. Pastikan file .inf valid dan kompatibel.
 - **Pembuatan Antrean**: Jika gagal membuat antrean, cek validitas port, driver, dan nama printer yang belum digunakan.
