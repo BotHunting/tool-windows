@@ -2,55 +2,60 @@
 
 # 🛠️ Windows Toolkit Gabungan
 
-**Toolkit all-in-one untuk maintenance, optimasi, dan troubleshooting Windows dalam satu file batch script.**
+**Toolkit all-in-one untuk maintenance, optimasi, dan troubleshooting Windows — 102 menu dalam satu file `.bat`.**
 
-[![Windows](https://img.shields.io/badge/Windows-7%2F8%2F10%2F11-blue?style=flat-square&logo=windows)](https://www.microsoft.com/windows)
-[![Batch](https://img.shields.io/badge/Batch-Script-4EAA25?style=flat-square&logo=powershell)](https://docs.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands)
+[![Windows](https://img.shields.io/badge/Windows-7%2F8%2F10%2F11-0078D4?style=flat-square&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
+[![PowerShell](https://img.shields.io/badge/Jalankan_via-PowerShell_One--Liner-5391FE?style=flat-square&logo=powershell&logoColor=white)](README.md#-cara-penggunaan)
+[![Menu](https://img.shields.io/badge/Menu-102%20%2B%2060%2B_DNS-orange?style=flat-square)]()
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
+[![Issues](https://img.shields.io/badge/Bug-Report_Welcome-red?style=flat-square)](../../issues)
+
+**[⚡ Jalankan Langsung](#-cara-penggunaan) · [📥 Download](#-cara-penggunaan) · [🐛 Laporkan Bug](../../issues) · [🤝 Kontribusi](CONTRIBUTING.md)**
+
+</div>
 
 ---
 
-## 📊 Statistik
+## 📑 Daftar Isi
 
-- **Total Fitur**: 102 menu utama + 60+ opsi DNS
-- **Kategori**: 8 kategori utama dengan 19 sub-kategori
-- **Baris Kode**: ~4.900 baris
-- **Bahasa**: Indonesia
-- **Layout Menu**: Compact 4 kolom dengan header kategori (terorganisir dan mudah dibaca)
+- [🚀 Cara Penggunaan](#-cara-penggunaan)
+- [✨ Fitur Utama](#-fitur-utama)
+- [💻 Kebutuhan Sistem](#-kebutuhan-sistem)
+- [⚠️ Catatan & Peringatan](#-catatan--peringatan)
+- [🤝 Kontribusi](#-kontribusi)
+- [📜 Lisensi](#-lisensi)
 
 ---
 
 ## 🚀 Cara Penggunaan
 
-### ⚡ Jalankan Langsung via PowerShell (Tanpa Download Manual)
+### ⚡ Jalankan Langsung via PowerShell
 
-Cukup copy-paste **satu baris** berikut ke **PowerShell** (bukan CMD):
+Copy-paste **satu baris** ini ke **PowerShell** — tanpa download manual:
 
 ```powershell
 $f="$env:TEMP\Toolkit_windows.bat"; iwr -UseB "https://raw.githubusercontent.com/BotHunting/tool-windows/main/Toolkit_windows.bat" -OutFile $f; & $f
 ```
 
-Perintah di atas akan:
-1. Mengunduh `Toolkit_windows.bat` terbaru dari GitHub ke folder temp
-2. Menjalankannya — script otomatis meminta hak **Administrator** (UAC) karena banyak fitur butuh akses admin
-3. Menu interaktif langsung muncul, tinggal pilih nomor menu
+Perintah akan mengunduh versi terbaru ke `%TEMP%` lalu menjalankannya — script otomatis minta hak **Administrator** (UAC). File temp tidak mengotori Downloads; jalankan ulang perintah yang sama untuk update.
 
-> 💡 File di `%TEMP%` hanya file sementara — tidak mengotori folder Downloads.
-> Untuk selalu pakai versi terbaru, cukup jalankan ulang perintah yang sama.
-
-### 📥 Alternatif: Download Manual
+<details>
+<summary>📥 Alternatif: Download Manual</summary>
 
 ```powershell
-# Download file
+# Download ke Desktop
 iwr -UseB "https://raw.githubusercontent.com/BotHunting/tool-windows/main/Toolkit_windows.bat" -OutFile "$env:USERPROFILE\Desktop\Toolkit_windows.bat"
 
-# Jalankan (klik kanan > Run as Administrator, atau via PowerShell)
+# Jalankan
 & "$env:USERPROFILE\Desktop\Toolkit_windows.bat"
 ```
 
-Atau download langsung dari halaman repo: [`Toolkit_windows.bat`](https://github.com/BotHunting/tool-windows/raw/main/Toolkit_windows.bat)
+Atau klik [`Toolkit_windows.bat`](https://github.com/BotHunting/tool-windows/raw/main/Toolkit_windows.bat) untuk download langsung.
 
-### 📋 Setelah Menu Muncul
+</details>
+
+<details>
+<summary>📋 Setelah Menu Muncul</summary>
 
 ```
 1. Pilih menu sesuai kebutuhan (nomor 1-102)
@@ -58,154 +63,101 @@ Atau download langsung dari halaman repo: [`Toolkit_windows.bat`](https://github
 3. Baca petunjuk dengan teliti sebelum konfirmasi
 ```
 
-**Catatan Layout**: Menu ditampilkan dalam format 4 kolom compact untuk menghemat space dan memudahkan navigasi.
+Menu ditampilkan 4 kolom compact dengan header kategori.
+
+</details>
 
 ---
 
-## 🚀 Fitur Utama
+## ✨ Fitur Utama
 
-### 1️⃣ Windows Update & System
-- 🔴 Matikan Windows Update & bersihkan cache update
-- 🟢 Aktifkan kembali Windows Update
-- 🗑️ Empty Recycle Bin force (bersihkan sampah yang nge-stuck)
-- ✅ Cek Windows Activation (verifikasi lisensi aktif/belum)
-- 🖼️ Clean Thumbnails & Icon Cache (fix folder loading lama)
-- 🔤 Reset Font Cache (fix font tampil aneh)
-- 📝 Repair Microsoft Office (fix Office error/corrupt)
+<details open>
+<summary><b>🖥️ Windows Update & System</b></summary>
 
-### 2️⃣ DNS & Network
-- **DNS Standar**: AdGuard, Cloudflare, Quad9, Google, Control D, Mullvad, OpenDNS, CleanBrowsing, dns0.eu, NextDNS, AhaDNS, OpenDNS FamilyShield, Comodo
-- **DNS DoH (DNS over HTTPS)**: AdGuard Personal/Rumah/Hunting/Poco, Cloudflare, Quad9, Google, NextDNS, Mullvad (AdBlock/Standard), Control D, OpenDNS, CleanBrowsing (Security/Adult), RethinkDNS, DNS0.eu (Zero/Kids)
-- **DNS Tambahan Indonesia**: Nawala Trust+Positif, AdGuard Indonesia, DNSku CleanDNS, NextDNS Jakarta, Control D Jakarta
-- **Fitur Kontrol**: Cek DNS aktif, cek IP publik, tes ping koneksi, reset DNS DHCP, flush DNS cache, pilih adaptor (manual/semua), hapus semua DoH/DoT, Cloudflare DoT
-- 🔄 Refresh IP & routing jaringan
-- 💾 Format flashdisk via diskpart (format USB yang error)
-- 🌐 Reset network full (reset semua setting jaringan ke default)
-- 🔒 Kunci/buka USB storage
-- 🔑 Lihat password Wi-Fi tersimpan
-- 🔓 Bebaskan port macet (kill PID)
+| Fitur | Fungsi |
+|-------|--------|
+| Matikan / Aktifkan Windows Update | + bersihkan cache update |
+| Empty Recycle Bin | Force clean sampah yang nge-stuck |
+| Cek Windows Activation | Verifikasi status lisensi |
+| Clean Thumbnails & Icon Cache | Fix folder loading lama |
+| Reset Font Cache | Fix font tampil aneh |
+| Repair Microsoft Office | Fix Office error/corrupt |
 
-### 3️⃣ Cleanup & Maintenance
-- 🧹 Bersihkan file sampah umum (Temp, Prefetch, dll.)
-- 📋 Bersihkan riwayat clipboard
-- 📊 Bersihkan cache Microsoft Office
-- 🌐 Bersihkan cache Google Chrome (tanpa logout)
-- 📛 Bersihkan cache Microsoft Edge
-- 📦 Hapus cache Delivery Optimization (hemat disk)
-- 📝 Bersihkan semua event log
-- ⏰ Scheduled auto cleanup (task scheduler otomatis bersihkan temp)
-- ⚡ Optimize SSD (TRIM)
-- 💿 Defrag HDD (defragmentasi hard disk)
+</details>
 
-### 4️⃣ Utilitas Sistem
-- 🔄 Restart Windows Explorer
-- ❌ Tutup paksa aplikasi "Not Responding"
-- 🖼️ Bangun ulang cache ikon & thumbnail
-- 👁️ Toggle file tersembunyi & ekstensi
-- 🎛️ Buat folder GodMode di desktop
-- 🌐 Restart semua adaptor jaringan
+<details>
+<summary><b>🌐 DNS & Network</b> — 60+ profil DNS (standar, DoH, Indonesia)</summary>
 
-### 5️⃣ Manajemen Aplikasi
-- 📦 Lihat program terinstall (sistem & user)
-- 🗑️ Uninstall program paksa (via WMIC/PowerShell)
-- 🚫 Disable startup apps (mempercepat boot)
-- 📉 Hapus bloatware Windows (Xbox, Cortana, dll)
-- 🏪 Reset Microsoft Store & apps bawaan
+**DNS Standar:** AdGuard, Cloudflare, Quad9, Google, Control D, Mullvad, OpenDNS, CleanBrowsing, dns0.eu, NextDNS, AhaDNS, OpenDNS FamilyShield, Comodo
 
-### 6️⃣ Hardware & Diagnosa
-- 🌡️ Cek suhu CPU & motherboard
-- 🔊 Test audio output
-- 📷 Test webcam
-- 💾 Cek kapasitas disk (space per drive)
-- ⌨️ Test keyboard & mouse
-- 💻 Cek spesifikasi hardware & sistem
-- 📡 Speedtest internet (server Google)
-- 💿 Cek kesehatan SSD/HDD (S.M.A.R.T)
-- ⚠️ Cek driver bermasalah (error code)
-- 📋 Cek semua driver (list lengkap, export CSV, cek driver lama/tanpa signature)
-- 🔄 Update driver (via Windows Update, folder lokal, Device Manager, pnputil)
+**DNS DoH:** AdGuard (Personal/Rumah/Hunting/Poco), Cloudflare, Quad9, Google, NextDNS, Mullvad, Control D, OpenDNS, CleanBrowsing, RethinkDNS, DNS0.eu
 
-### 7️⃣ Printer & Peripheral
-- 🖨️ Reset Print Spooler (perbaiki printer macet)
-- 🖨️ Install Printer Driver (perbaikan & pemasangan driver printer, scanner terbaca tapi antrean tidak muncul)
-- 🗄️ Restart layanan database PostgreSQL
+**DNS Indonesia:** Nawala Trust+Positif, AdGuard Indonesia, DNSku CleanDNS, NextDNS Jakarta, Control D Jakarta
 
-### 8️⃣ User & Akun
-- 👤 Buat user baru (admin atau standard)
-- 🗑️ Hapus user profile (hapus user dan data)
-- 👑 Aktifkan akun Administrator bawaan
+**Utilitas jaringan:** Refresh IP & routing, format flashdisk via diskpart, reset network full, kunci/buka USB storage, lihat password Wi-Fi, bebaskan port macet (kill PID), cek DNS/IP publik/ping, reset DNS DHCP, flush cache, pilih adaptor, hapus DoH/DoT
 
-### 9️⃣ Fitur Khusus Laptop
-- 🔋 Cek kesehatan baterai detail (cycle count, degradation)
-- 🔋 Calibrate battery (panduan manual)
-- 🔋 Laporan kesehatan baterai (khusus laptop)
+</details>
 
-### 🔟 Pemeliharaan Lanjut
-- 🔧 Perbaiki file sistem corrupt (SFC & DISM)
-- 📂 Buka folder startup Windows
-- 🔍 Reset Windows Search & indexing
-- 💾 Buat System Restore Point
-- 🛡️ Core Isolation - Memory Integrity (toggle enable/disable/cek status)
-- ⚡ Toggle Fast Startup (perbaiki bug shutdown)
-- 🌐 Ubah jaringan ke Private (fix share folder)
+<details>
+<summary><b>🧹 Cleanup & Maintenance</b></summary>
 
-### 1️⃣1️⃣ Spesialis Servis PC
-- 💾 Backup semua driver sistem
-- ✅ Cek status lisensi Windows
-- 💤 Set power scheme Never Sleep
-- 🛡️ Matikan sementara Windows Defender
-- 🔑 Ekstrak Product Key Windows dari BIOS
-- ⏱️ Cek uptime sistem & umur Windows
+Bersihkan file sampah (Temp, Prefetch), riwayat clipboard, cache Office/Chrome/Edge, cache Delivery Optimization, semua event log, scheduled auto cleanup, Optimize SSD (TRIM), defrag HDD
 
-### 1️⃣2️⃣ Emergency Troubleshooting
-- 🦠 Unhide file flashdisk (pawang virus shortcut)
-- ⏰ Force sync jam Windows (fix error SSL)
-- 🗑️ Hapus paksa file/folder membandel
+</details>
 
-### 1️⃣3️⃣ Privacy & History
-- 🗑️ Clear Recent Files (hapus history dokumen, run, recent files)
-- 📋 Clear Run History (hapus history command prompt run)
-- 🤖 Disable/Enable Cortana (matikan/aktifkan Cortana)
-- 📊 Disable/Enable Telemetry (matikan/aktifkan data collection Windows)
-- 🔕 Disable/Enable Notifications (Focus Mode - matikan notifikasi)
+<details>
+<summary><b>⚙️ Utilitas Sistem</b></summary>
 
-### 1️⃣4️⃣ System Tweaks
-- 💻 Rename Computer (ubah nama komputer)
-- 🏷️ Check Computer Name (cek nama komputer saat ini)
-- 💤 Enable/Disable Hibernation (matikan/aktifkan hibernasi untuk hemat disk)
-- 🖥️ Check Windows Version (lihat versi Windows detail)
-- 📝 Check Installed Updates (lihat history update Windows)
+Restart Explorer, tutup paksa aplikasi "Not Responding", rebuild icon/thumbnail cache, toggle file tersembunyi & ekstensi, buat folder GodMode, restart semua adaptor jaringan
 
-### 1️⃣5️⃣ Hardware Test
-- 🎤 Test Mikrofon (cek microphone untuk Zoom/Teams/Meet)
-- 📸 Take Screenshot (ambil screenshot dan simpan ke Desktop)
-- 📷 Check Webcam Resolution (cek resolusi webcam)
+</details>
 
-### 1️⃣6️⃣ Admin Shortcuts
-- 📋 Open Event Viewer (buka log event system)
-- 📊 Open Task Manager (buka task manager)
-- ⚙️ Open Control Panel (buka panel kontrol)
+<details>
+<summary><b>📦 Manajemen Aplikasi</b></summary>
 
-### 1️⃣7️⃣ System Maintenance
-- 🔧 Startup Repair - Jalankan startup repair Windows untuk perbaikan boot
-- 💾 System Image Backup - Backup sistem image lengkap ke drive eksternal
-- 🧹 Disk Cleanup Manager - Buka Disk Cleanup dengan opsi lengkap (termasuk Windows Update cache)
-- 📦 Compact OS - Kompresi OS untuk hemat ruang (hemat 2-5 GB, cocok untuk SSD)
-- 💿 Page File Management - Atur page file (virtual memory) manual/system managed
+Lihat program terinstall (sistem, 32-bit & user), uninstall paksa, disable startup apps, hapus bloatware Windows, reset Microsoft Store & apps bawaan
 
-### 1️⃣8️⃣ Quick Actions
-- ⏱️ Restart with Delay - Restart dengan timer (untuk remote support)
-- ⏰ Shutdown with Delay - Shutdown dengan timer (untuk remote support)
-- 🔄 Force Restart - Restart paksa jika PC hang
-- 🛡️ Safe Mode Boot - Reboot ke Safe Mode (Minimal/Networking/Command Prompt)
-- ⚙️ Boot to BIOS/UEFI - Reboot ke BIOS setup (via Advanced Startup)
+</details>
 
-### 1️⃣9️⃣ Performance Tuning
-- ⚡ Power Plan Manager - Switch antar power plan (Power Saver/Balanced/High Performance/Ultimate)
-- 🚀 Performance Mode - Set high performance mode (gaming/workstation) dengan optimasi advanced
-- 🚫 Disable Services - Disable services yang tidak perlu (Gaming/Minimal/Bloatware preset)
-- 🎨 Visual Effects Toggle - Optimasi visual effects (Best Performance/Best Appearance/Custom)
-- 💻 CPU Core Parking - Atur core parking CPU (disable untuk performa maksimal, semua core aktif)
+<details>
+<summary><b>🔧 Hardware & Diagnosa</b></summary>
+
+Cek suhu CPU/motherboard, test audio/webcam/keyboard/mouse, kapasitas disk, spesifikasi sistem, speedtest internet, cek S.M.A.R.T SSD/HDD, cek driver bermasalah, list semua driver (export CSV), update driver (Windows Update/folder lokal/Device Manager/pnputil)
+
+</details>
+
+<details>
+<summary><b>🖨️ Printer, 🔋 Laptop & 👤 User</b></summary>
+
+- **Printer:** Reset Print Spooler, install driver printer lengkap (audit → registrasi .inf → buat antrean → tes cetak), restart layanan PostgreSQL
+- **Laptop:** Cek kesehatan baterai detail (cycle count, degradation), panduan kalibrasi, laporan baterai
+- **User:** Buat/hapus user & profile, aktifkan akun Administrator bawaan
+
+</details>
+
+<details>
+<summary><b>🛡️ Maintenance, ⚡ Quick Actions & 🚀 Performance</b></summary>
+
+**Maintenance (87-91):** Startup Repair, System Image Backup, Disk Cleanup Manager, Compact OS (hemat 2-5 GB), Page File Management
+
+**Quick Actions (92-96):** Restart/Shutdown with Delay, Force Restart, Safe Mode Boot, Boot to BIOS/UEFI
+
+**Performance (97-102):** Power Plan Manager, Performance Mode, Disable Services, Visual Effects Toggle, CPU Core Parking, Restart Database PostgreSQL
+
+</details>
+
+<details>
+<summary><b>🧩 Fitur Lainnya</b> — Privacy, Tweaks, Test & Shortcuts</summary>
+
+- **Maintenance lanjut:** SFC & DISM repair, folder startup, reset Windows Search, System Restore Point, Core Isolation, Fast Startup, private network
+- **Spesialis servis:** Backup driver, cek lisensi, Never Sleep, matikan Defender sementara, product key BIOS, uptime
+- **Emergency:** Unhide flashdisk, force sync jam, hapus paksa file/folder
+- **Privacy:** Clear recent files/run history, toggle Cortana/Telemetry/Notifications
+- **Tweaks:** Rename/cek nama PC, hibernation, versi Windows, installed updates
+- **Test:** Mikrofon, screenshot, resolusi webcam
+- **Shortcuts:** Event Viewer, Task Manager, Control Panel
+
+</details>
 
 ---
 
@@ -214,75 +166,54 @@ Atau download langsung dari halaman repo: [`Toolkit_windows.bat`](https://github
 | Komponen | Minimum | Rekomendasi |
 |----------|---------|--------------|
 | Sistem Operasi | Windows 7 | Windows 10/11 |
-| PowerShell | Terinstall default | PowerShell 5.1+ |
+| PowerShell | Default Windows | 5.1+ |
 | RAM | 512 MB | 2 GB+ |
 | Ruang Disk | 50 MB | 100 MB+ |
-| Akses | Administrator | Administrator |
+| Hak Akses | Administrator | Administrator |
 
 ---
 
-## ⚠️ Catatan
+## ⚠️ Catatan & Peringatan
 
-- ⚡ Beberapa fitur memerlukan akses **Administrator**
-- 💾 Selalu **backup data penting** sebelum melakukan perubahan sistem
-- 🛡️ Toolkit ini bersifat **"as-is" tanpa garansi**
-- 📌 Gunakan dengan bijak dan risiko Anda sendiri
+> ⚡ Beberapa fitur memerlukan **Administrator** · 💾 Backup data penting sebelum perubahan · 🛡️ "As-is" tanpa garansi — gunakan dengan bijak
 
-### ⚠️ Peringatan Khusus Fitur Baru
+<details>
+<summary>⚠️ Fitur berisiko tinggi — baca sebelum pakai</summary>
 
-**System Maintenance (Menu 87-91)**
-- **Startup Repair**: PC akan restart dan masuk ke lingkungan repair. Pastikan data tersimpan.
-- **System Image Backup**: Memakan waktu lama dan ruang disk besar. Gunakan drive eksternal.
-- **Compact OS**: Disarankan untuk SSD. Tidak disarankan untuk HDD lama. Proses 10-30 menit.
-- **Page File Management**: Menghapus page file dapat menyebabkan error jika RAM penuh.
+**System Maintenance (87-91)**
+- **Startup Repair**: PC restart ke lingkungan repair — simpan semua data
+- **System Image Backup**: proses berjam-jam, butuh drive eksternal berkapasitas besar
+- **Compact OS**: untuk SSD, bukan HDD lama (10-30 menit)
+- **Page File**: menghapus page file bisa error jika RAM penuh
 
-**Quick Actions (Menu 92-96)**
-- **Force Restart**: Data yang belum disimpan akan HILANG. Hanya gunakan jika PC benar-benar hang.
-- **Safe Mode Boot**: PC akan masuk ke Safe Mode. Perlu boot ulang ke normal setelah selesai.
-- **Boot to BIOS/UEFI**: Tidak semua motherboard mendukung metode ini. Bisa gunakan tombol BIOS manual (F2, F10, Del, F12).
+**Quick Actions (92-96)**
+- **Force Restart**: data belum tersimpan akan **HILANG** — hanya jika PC hang
+- **Safe Mode / Boot to BIOS**: perlu boot ulang normal; BIOS manual via F2/F10/Del/F12
 
-**Performance Tuning (Menu 97-101)**
-- **Performance Mode**: Meningkatkan konsumsi daya dan suhu. Tidak disarankan untuk laptop dengan baterai rendah.
-- **Disable Services**: Beberapa services mungkin diperlukan oleh aplikasi tertentu. Pastikan Anda tahu fungsi service.
-- **CPU Core Parking**: Menonaktifkan core parking akan meningkatkan konsumsi daya dan suhu CPU. Hanya untuk workstation/gaming.
+**Performance (97-101)**
+- **Performance Mode / Core Parking**: konsumsi daya & suhu naik — untuk workstation/gaming
+- **Disable Services**: pastikan tahu fungsi service sebelum disable
 
-**Printer & Peripheral (Menu 47-50)**
-- **Audit Driver & Port**: Memeriksa driver di DriverStore dan port USB yang tersedia. Pastikan printer terhubung sebelum memulai.
-- **Registrasi Driver**: Dukung pencarian file .inf dari DriverStore, path manual, atau folder lokal. Pastikan file .inf valid dan kompatibel.
-- **Pembuatan Antrean**: Jika gagal membuat antrean, cek validitas port, driver, dan nama printer yang belum digunakan.
-- **Service Spooler**: Fitur ini akan memastikan service Print Spooler berjalan dalam mode auto sebelum registrasi driver.
+**Printer (47-50)**
+- Pastikan printer terhubung & file `.inf` valid/kompatibel sebelum install driver
+
+</details>
 
 ---
 
 ## 🤝 Kontribusi
 
-Toolkit ini open-source dan terbuka untuk kontribusi dari semua orang — perbaikan bug, fitur baru, hingga perbaikan dokumentasi.
+Open-source — perbaikan bug, fitur baru, dan dokumentasi semua welcome.
 
-- 📖 Panduan lengkap berkontribusi: **[CONTRIBUTING.md](CONTRIBUTING.md)**
-- 🔀 Alur kerja: fork → branch → commit → Pull Request
-- 📝 Template PR tersedia otomatis saat membuka pull request
-
----
-
-## 🐛 Laporkan Bug
-
-Menemukan bug atau error? Bantu perbaiki dengan melaporkannya:
-
-👉 Buka **[New Issue](../../issues/new/choose)** dan pilih template **Bug Report**
-
-Sertakan nomor menu, output/error, dan versi Windows agar bug cepat ditelusuri.
-
----
-
-## 💡 Ajukan Fitur
-
-Punya ide menu atau fitur baru? Ajukan lewat **[Feature Request](../../issues/new/choose)** — deskripsikan masalah yang mau diatasi dan kategori menu yang cocok.
+- 📖 Panduan: **[CONTRIBUTING.md](CONTRIBUTING.md)** — fork → branch → PR
+- 📝 Template PR & issue tersedia otomatis
+- 🐛 **[Laporkan Bug](../../issues/new/choose)** · 💡 **[Ajukan Fitur](../../issues/new/choose)**
 
 ---
 
 ## 📜 Lisensi
 
-Toolkit ini open-source dan dapat digunakan secara bebas.
+MIT License — bebas digunakan. Lihat [LICENSE](LICENSE).
 
 ---
 
