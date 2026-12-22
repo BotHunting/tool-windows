@@ -1,0 +1,12 @@
+{
+  "target": "Toolkit_windows.bat",
+  "mode": "scan+fix",
+  "totalFiles": 1,
+  "coverageComplete": true,
+  "confirmed": 14,
+  "fixed": 14,
+  "dismissed": 4,
+  "manualReview": 7,
+  "unreviewed": 0,
+  "failedCoverage": 0
+}

@@ -55,10 +55,10 @@ echo [97] Power Plan        [98] Performance       [99] Disable Serv     [100] V
 echo [101] CPU Core Park
 echo.
 echo  --- PRIVACY TWEAKS ---
-echo [69] Clear Recent      [70] Clear Run          [71] Toggle Cortana [72] Telemetry
-echo [73] Notifications     [74] Rename PC          [75] Cek Nama PC    [76] Hibernation
-echo [77] Windows Version   [78] Installed Updates  [79] Test Mikrofon  [80] Screenshot
-echo [81] Webcam Res        [82] Event Viewer       [83] Task Manager   [84] Control Panel
+echo [71] Clear Recent      [72] Clear Run          [73] Toggle Cortana [74] Telemetry
+echo [75] Notifications     [76] Rename PC          [77] Cek Nama PC    [78] Hibernation
+echo [79] Windows Version   [80] Installed Updates  [81] Test Mikrofon  [82] Screenshot
+echo [83] Webcam Res        [84] Event Viewer       [85] Task Manager   [86] Control Panel
 echo.
 echo  [0] Keluar
 echo ===================================================
@@ -1055,6 +1055,7 @@ echo oleh virus di flashdisk atau drive eksternal.
 echo.
 set "drive_letter="
 set /p drive_letter="Masukkan huruf drive flashdisk (misal: E): "
+set "drive_letter=%drive_letter:~0,1%"
 
 if not defined drive_letter (
     echo.
@@ -1626,7 +1627,7 @@ if "!found!"=="0" (
 )
 echo.
 echo Mencoba uninstall menggunakan wmic...
-wmic product where "name like '%%app_name%%'" call uninstall /nointeractive
+wmic product where "name like '%%%app_name%%%'" call uninstall /nointeractive
 if errorlevel 1 (
     echo WMIC gagal. Mencoba metode alternatif...
     powershell -NoProfile -Command "Get-WmiObject -Class Win32_Product | Where-Object { $_.Name -like '*%app_name%*' } | ForEach-Object { Write-Host ('Menguninstall: ' + $_.Name); $_.Uninstall() }"
@@ -1662,7 +1663,6 @@ set /p "startup_app=Nama aplikasi: "
 if not defined startup_app goto MAIN_MENU
 echo.
 echo Menonaktifkan %startup_app% dari startup...
-reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" /v "%startup_app%" /f >nul 2>&1
 reg delete "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" /v "%startup_app%" /f >nul 2>&1
 reg delete "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" /v "%startup_app%" /f >nul 2>&1
 powershell -NoProfile -Command "Disable-ScheduledTask -TaskName '%startup_app%' -ErrorAction SilentlyContinue"
@@ -1769,7 +1769,7 @@ echo.
 echo Untuk test visual, jalankan aplikasi Camera Windows:
 echo Win + R, ketik: microsoft.windows.camera:
 echo.
-powershell -NoProfile -Command "Start-Process 'microsoft.windowscamera:' -ErrorAction SilentlyContinue"
+powershell -NoProfile -Command "Start-Process 'microsoft.windows.camera:' -ErrorAction SilentlyContinue"
 echo.
 echo Aplikasi Camera dibuka (jika tersedia).
 pause
@@ -1841,6 +1841,7 @@ echo PERINGATAN: Semua data di flashdisk akan dihapus permanen!
 echo.
 set "usb_drive="
 set /p "usb_drive=Masukkan huruf drive flashdisk (misal: E): "
+set "usb_drive=%usb_drive:~0,1%"
 if not defined usb_drive (
     echo Huruf drive tidak boleh kosong.
     pause
@@ -1852,6 +1853,17 @@ if not exist "%usb_drive%:\" (
     goto MAIN_MENU
 )
 echo.
+echo Mencari nomor disk untuk drive %usb_drive%:...
+set "usb_disk="
+for /f %%d in ('powershell -NoProfile -Command "(Get-Partition -DriveLetter %usb_drive% -ErrorAction SilentlyContinue | Get-Disk).Number"') do set "usb_disk=%%d"
+if not defined usb_disk (
+    echo [ERROR] Tidak dapat menemukan disk untuk drive %usb_drive%:.
+    echo Pastikan flashdisk terpasang dan huruf drive benar.
+    pause
+    goto MAIN_MENU
+)
+echo Disk nomor: !usb_disk!
+echo.
 echo Diskpart akan menghapus dan memformat drive %usb_drive%:
 echo.
 set "confirm="
@@ -1859,11 +1871,13 @@ set /p "confirm=Yakin ingin melanjutkan? (Y/N): "
 if /i not "!confirm!"=="Y" goto MAIN_MENU
 echo.
 echo Membuat script diskpart...
-echo select disk %usb_drive% > "%temp%\formatusb.txt"
+echo select disk !usb_disk! > "%temp%\formatusb.txt"
+echo attributes disk clear readonly >> "%temp%\formatusb.txt"
 echo clean >> "%temp%\formatusb.txt"
 echo create partition primary >> "%temp%\formatusb.txt"
+echo select partition 1 >> "%temp%\formatusb.txt"
 echo format fs=ntfs quick >> "%temp%\formatusb.txt"
-echo assign >> "%temp%\formatusb.txt"
+echo assign letter=%usb_drive% >> "%temp%\formatusb.txt"
 echo.
 echo Menjalankan diskpart...
 diskpart /s "%temp%\formatusb.txt"
@@ -2804,7 +2818,7 @@ echo 1. Menjalankan WSReset.exe (Mohon tunggu)...
 start /wait wsreset.exe
 echo.
 echo 2. Registrasi ulang aplikasi bawaan Windows...
-powershell -NoProfile -Command "Get-AppXPackage -AllUsers | Foreach {Add-AppxPackage -DisableDevelopmentMode -Register \"$($_.InstallLocation)\AppXManifest.xml\" -ErrorAction SilentlyContinue}"
+powershell -NoProfile -Command "Get-AppXPackage -AllUsers | ForEach-Object {Add-AppxPackage -DisableDevelopmentMode -Register \"$($_.InstallLocation)\AppXManifest.xml\" -ErrorAction SilentlyContinue}"
 echo.
 echo Selesai! Microsoft Store dan aplikasi UWP telah di-reset.
 pause
@@ -3512,20 +3526,8 @@ echo ===================================================
 echo          TOGGLE HIBERNATION
 echo ===================================================
 echo.
-powercfg /hibernate | findstr /i "hibernate"
-if errorlevel 1 (
-    echo Status Hibernation: MATIK
-    echo.
-    echo  [1] Aktifkan Hibernation
-    echo  [0] Batal
-    echo.
-    set "hib_opt="
-    set /p "hib_opt=Pilih opsi: "
-    if "!hib_opt!"=="1" (
-        powercfg /hibernate on
-        echo Hibernation telah diaktifkan.
-    )
-) else (
+for /f "tokens=3" %%A in ('reg query "HKLM\SYSTEM\CurrentControlSet\Control\Power" /v HibernateEnabled 2^>nul') do set "hibernation_status=%%A"
+if "!hibernation_status!"=="0x1" (
     echo Status Hibernation: AKTIF
     echo.
     echo  [1] Matikan Hibernation
@@ -3537,6 +3539,18 @@ if errorlevel 1 (
         powercfg /hibernate off
         echo Hibernation telah dimatikan.
         echo File hiberfil.sys akan dihapus saat restart.
+    )
+) else (
+    echo Status Hibernation: MATI
+    echo.
+    echo  [1] Aktifkan Hibernation
+    echo  [0] Batal
+    echo.
+    set "hib_opt="
+    set /p "hib_opt=Pilih opsi: "
+    if "!hib_opt!"=="1" (
+        powercfg /hibernate on
+        echo Hibernation telah diaktifkan.
     )
 )
 echo.
@@ -3600,10 +3614,9 @@ echo 1. Buka Settings ^> System ^> Sound ^> Input
 echo 2. Pilih mikrofon dan klik Test
 echo 3. Bicara untuk menguji level input
 echo.
-echo Atau buka aplikasi Voice Recorder untuk test rekaman.
-echo.
-powershell -NoProfile -Command "Start-Process 'mspaint:' -ErrorAction SilentlyContinue" >nul 2>&1
-echo Voice Recorder dibuka (Sound Recorder terintegrasi di Paint di Windows 11).
+echo atau gunakan aplikasi Voice Recorder:
+powershell -NoProfile -Command "explorer.exe shell:AppsFolder\Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe!App" >nul 2>&1
+echo Voice Recorder dibuka (jika terinstall).
 pause
 goto MAIN_MENU
 
@@ -3620,7 +3633,7 @@ echo ===================================================
 echo.
 echo Screenshot akan diambil dan disimpan ke Desktop.
 echo.
-set "screenshot_name=Screenshot_%date:~-0,2%%date:~-3,2%%date:~-6,2%_%time:~0,2%%time:~3,2%%time:~6,2%.png"
+for /f %%t in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd_HHmmss"') do set "screenshot_name=Screenshot_%%t.png"
 set "screenshot_path=%USERPROFILE%\Desktop\%screenshot_name%"
 echo.
 echo Menyimpan screenshot ke: %screenshot_path%
@@ -3658,7 +3671,7 @@ echo 1. Buka aplikasi Camera Windows
 echo 2. Klik gear icon (Settings)
 echo 3. Lihat resolusi yang tersedia
 echo.
-powershell -NoProfile -Command "Start-Process 'microsoft.windowscamera:' -ErrorAction SilentlyContinue"
+powershell -NoProfile -Command "Start-Process 'microsoft.windows.camera:' -ErrorAction SilentlyContinue"
 echo.
 echo Aplikasi Camera dibuka.
 pause
@@ -3791,6 +3804,7 @@ if "%backup_opt%"=="1" (
     echo Masukkan huruf drive tujuan (misal: D): 
     set "backup_drive="
     set /p "backup_drive=Drive: "
+    set "backup_drive=%backup_drive:~0,1%"
     if not defined backup_drive goto RUN_SYSTEM_IMAGE_BACKUP
     if not exist "%backup_drive%:\" (
         echo Drive %backup_drive%: tidak ditemukan.
@@ -3812,17 +3826,31 @@ if "%backup_opt%"=="1" (
 )
 if "%backup_opt%"=="2" (
     echo.
-    echo PERINGATAN: Backup ke drive lokal akan memakan ruang di C:.
-    echo Pastikan cukup ruang tersedia (minimal 50GB).
+    echo Meminta drive target untuk backup (harus drive lain, bukan C:)...
+    set "backup_drive2="
+    set /p "backup_drive2=Drive target (misal: D): "
+    set "backup_drive2=%backup_drive2:~0,1%"
+    if not defined backup_drive2 goto RUN_SYSTEM_IMAGE_BACKUP
+    if /i "%backup_drive2%"=="C" (
+        echo [ERROR] Backup tidak bisa ke drive yang sama dengan system (C:).
+        pause
+        goto RUN_SYSTEM_IMAGE_BACKUP
+    )
+    if not exist "%backup_drive2%:\" (
+        echo [ERROR] Drive %backup_drive2%: tidak ditemukan.
+        pause
+        goto RUN_SYSTEM_IMAGE_BACKUP
+    )
+    echo.
+    echo PERINGATAN: Proses ini memakan waktu berjam-jam dan ruang disk besar.
     set "backup_local_confirm="
-    set /p "backup_local_confirm=Lanjutkan? (Y/N): "
+    set /p "backup_local_confirm=Lanjutkan backup ke drive %backup_drive2%:? (Y/N): "
     if /i not "!backup_local_confirm!"=="Y" goto MAIN_MENU
     echo.
-    echo Memulai System Image Backup ke drive lokal...
-    wbadmin start backup -include:C: -allCritical -systemState -backupTarget:D: -quiet >nul 2>&1
+    echo Memulai System Image Backup ke drive %backup_drive2%:...
+    wbadmin start backup -include:C: -allCritical -systemState -backupTarget:%backup_drive2%: -quiet >nul 2>&1
     if errorlevel 1 (
-        echo [ERROR] Backup ke lokal memerlukan drive terpisah.
-        echo Gunakan opsi [1] dengan drive eksternal.
+        echo [ERROR] Backup gagal. Pastikan drive tersedia dan cukup ruang.
     ) else (
         echo Backup berhasil!
     )
@@ -3995,7 +4023,8 @@ if "%pagefile_opt%"=="1" (
     echo.
     set "pf_drive="
     set /p "pf_drive=Drive (misal: C): "
-    if not defined pf_drive goto RUN_PAGE_FILE_MANAGER
+    set "pf_drive=%pf_drive:~0,1%:"
+    if "%pf_drive%"==":" goto RUN_PAGE_FILE_MANAGER
     set "pf_min="
     set /p "pf_min=Ukuran Minimum (MB): "
     if not defined pf_min goto RUN_PAGE_FILE_MANAGER
@@ -4003,12 +4032,12 @@ if "%pagefile_opt%"=="1" (
     set /p "pf_max=Ukuran Maximum (MB): "
     if not defined pf_max goto RUN_PAGE_FILE_MANAGER
     echo.
-    echo Mengatur page file di drive %pf_drive%: (Min: %pf_min% MB, Max: %pf_max% MB)...
-    wmic pagefileset where "name='%pf_drive%:\\pagefile.sys'" set InitialSize=%pf_min%,MaximumSize=%pf_max%
+    echo Mengatur page file di drive %pf_drive% (Min: %pf_min% MB, Max: %pf_max% MB)...
+    wmic pagefileset where "name='%pf_drive%\\pagefile.sys'" set InitialSize=%pf_min%,MaximumSize=%pf_max%
     if errorlevel 1 (
         echo [ERROR] Gagal mengatur page file.
         echo Mencoba metode alternatif via registry...
-        reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" /v "PagingFiles" /t REG_MULTI_SZ /d "%pf_drive%:\pagefile.sys %pf_min% %pf_max%" /f
+        reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" /v "PagingFiles" /t REG_MULTI_SZ /d "%pf_drive%\pagefile.sys %pf_min% %pf_max%" /f
         if errorlevel 1 (
             echo [ERROR] Gagal mengatur page file.
         ) else (
@@ -4037,15 +4066,16 @@ if "%pagefile_opt%"=="3" (
     echo Masukkan drive yang ingin dihapus page file-nya:
     set "pf_del_drive="
     set /p "pf_del_drive=Drive (misal: D): "
-    if not defined pf_del_drive goto RUN_PAGE_FILE_MANAGER
+    set "pf_del_drive=%pf_del_drive:~0,1%:"
+    if "%pf_del_drive%"==":" goto RUN_PAGE_FILE_MANAGER
     echo.
     echo PERINGATAN: Menghapus page file dapat menyebabkan error jika RAM penuh.
     set "pf_del_confirm="
-    set /p "pf_del_confirm=Yakin ingin menghapus page file di %pf_del_drive%:? (Y/N): "
+    set /p "pf_del_confirm=Yakin ingin menghapus page file di %pf_del_drive%? (Y/N): "
     if /i not "!pf_del_confirm!"=="Y" goto MAIN_MENU
     echo.
-    echo Menghapus page file di drive %pf_del_drive%:...
-    wmic pagefileset where "name='%pf_del_drive%:\\pagefile.sys'" delete
+    echo Menghapus page file di drive %pf_del_drive%...
+    wmic pagefileset where "name='%pf_del_drive%\\pagefile.sys'" delete
     if errorlevel 1 (
         echo [ERROR] Gagal menghapus page file.
     ) else (
@@ -4322,7 +4352,7 @@ echo Power plan mengatur konsumsi daya dan performa sistem.
 echo.
 echo Power plan tersedia:
 echo.
-powershell -NoProfile -Command "$plans = powercfg -list; $plans | ForEach-Object { if ($_ -match '(\d+)\s+([^(]+)\(([^)]+)\)') { $id = $matches[1]; $name = $matches[2].Trim(); $status = if ($_ -match '\*') {'[AKTIF]'} else {''}; Write-Host ('  ' + $status + ' ' + $name) } }"
+powercfg -list
 echo.
 echo  [1] Power Saver (Hemat Daya)
 echo  [2] Balanced (Seimbang)
@@ -4448,7 +4478,7 @@ if "%perf_opt%"=="2" (
 if "%perf_opt%"=="3" (
     echo.
     echo Mengatur ke Balanced Mode...
-    powercfg -setactive 381b4222-f694-41f0-9a85-a6e23a8c635c
+    powercfg -setactive 381b4222-f694-41f0-9685-ff5bb260df2e
     powercfg -change -monitor-timeout-ac 10
     powercfg -change -monitor-timeout-dc 5
     powercfg -change -standby-timeout-ac 30

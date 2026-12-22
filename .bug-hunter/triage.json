@@ -1,0 +1,36 @@
+{
+  "generatedAt": "2026-12-22T10:39:00.484Z",
+  "target": "C:\\GitHub\\tool-windows\\Toolkit_windows.bat",
+  "totalFiles": 0,
+  "scannableFiles": 0,
+  "strategy": "single-file",
+  "modeFile": "modes/single-file.md",
+  "needsLoop": false,
+  "fileBudget": 30,
+  "avgLines": 0,
+  "avgTokensPerFile": 0,
+  "estimatedTotalLines": 0,
+  "estimatedSourceTokens": 0,
+  "sampledFiles": 0,
+  "plannedChunkCount": 0,
+  "domains": [],
+  "domainSummaries": [],
+  "scanOrder": [],
+  "coverageComplete": true,
+  "coverageLimitations": [],
+  "tokenEstimate": {
+    "recon": 0,
+    "perHunterChunk": 0,
+    "totalPipeline": 0
+  },
+  "recommendations": [
+    "Small codebase — Recon is optional, proceed directly to Hunter."
+  ],
+  "riskMap": {
+    "critical": [],
+    "high": [],
+    "medium": [],
+    "low": [],
+    "context-only": []
+  }
+}
